@@ -10,13 +10,16 @@
 - Sound → nur `src/audio.js`
 
 ## Projekt-Übersicht
-4-Spieler local-multiplayer Browser-Brawler. Stickfight-Klon mit eigenem Spin.
+**Ab v6.0 (03.12.2026): Stick Arena – „Who wins?"** (`index.html` + `src/arena.js`). KI-Strichmännchen kämpfen automatisch, der Spieler wählt das Duell und wettet Münzen. Quoten aus 12 simulierten Testkämpfen, Seed pro Runde (gleicher Seed = gleicher Kampf), Clip-Aufnahme 9:16/16:9 (webm), Münzen schalten Waffen/Maps/Mutatoren frei, Speicherstand in localStorage (`stickArena.v1`).
+Das alte 4-Spieler-Spiel liegt unverändert spielbar in `classic.html` (lädt `src/game.js`, `src/input.js` …).
 Keine Dependencies, kein Build-Step — reines Vanilla JS, alles läuft im Browser per Doppelklick.
 
 ## Datei-Struktur
 ```
 stickbrawl/
-├── index.html          ← Lädt alle src/ files per <script>, Canvas + HUD HTML
+├── index.html          ← Stick Arena (Menüs hell, lädt Engine + src/arena.js)
+├── classic.html        ← altes StickBrawl (4 Spieler lokal)
+├── tests/smoke.cjs     ← Playwright: alle Duelle × 3 Seeds, deterministisch, keine JS-Fehler
 ├── CLAUDE.md           ← Du bist hier
 ├── src/
 │   ├── constants.js    ← Alle Magic Numbers (GRAV, JUMP_V, PW, PH, COLS, SPAWNS, FRIC...)
@@ -30,7 +33,8 @@ stickbrawl/
 │   ├── projectiles.js  ← Bullet, Grenade, BlinkStrike, StickyBomb, Explosion, ThrownWpn
 │   ├── player.js       ← Player class (constructor, tick, draw, combat helpers)
 │   ├── combat.js       ← doCombat() function (reads global players[], explosions[] etc.)
-│   └── game.js         ← Game state, round system, startGame, startRound,
+│   ├── arena.js        ← Stick Arena: Fighter-KI, Seeds, Duelle (PRESETS), Shop, Wetten, Clip-Rekorder, UI
+│   └── game.js         ← (nur classic.html) Game state, round system, startGame, startRound,
 │                          checkWin, drawHUD, drawRoundOverlay, drawGO, main loop
 ├── README.md
 └── .gitignore
@@ -99,7 +103,15 @@ Nach JEDEM commit der einen Bug fixt oder ein Feature hinzufügt:
 1. TODO-Liste in CLAUDE.md aktualisieren (erledigte abhaken ✅, neue hinzufügen)
 2. Aktuellen Versionsstand oben in CLAUDE.md eintragen
 
-### Aktueller Stand (v5.6+)
+### Stick Arena (v6.0)
+- Auto-Kampf + Wetten + Quoten ✅
+- 10 Duelle, ausbalanciert (die meisten 25–75 %; Minigun vs 10 Fäuste ~15 % = Außenseiter) ✅
+- Seeds deterministisch (Math.random nur in `withSim` geseedet, Audio-Rauschen eigenes RNG) ✅
+- Clip-Aufnahme 9:16/16:9 ✅
+- Kamera im 9:16-Clip folgt nach dem K.o. nicht immer dem Sieger 🟠 (offen)
+- Test: `node tests/smoke.cjs` (braucht Playwright + Chromium)
+
+### Aktueller Stand Classic (v5.6+)
 - Delta Time ✅ (v5.5)
 - Respawn & Win Screen ✅ (v5.6)
 - Kill Cam Slowmo ✅ (v5.6)

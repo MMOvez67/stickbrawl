@@ -3,7 +3,7 @@
 class Explosion{
   constructor(x,y,r){this.x=x;this.y=y;this.maxR=r;this.r=0;this.life=1;this.active=true;this.hitPlayers=new Set();this.peaked=false;}
   tick(dt=1){this.r=lerp(this.r,this.maxR,.22*dt);this.life-=.048*dt;if(!this.peaked&&this.r>this.maxR*.45)this.peaked=true;if(this.life<=0)this.active=false;}
-  draw(){if(!this.active)return;ctx.save();ctx.globalAlpha=this.life*.65;const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.r);g.addColorStop(0,'#ffffaa');g.addColorStop(.25,'#ff8800');g.addColorStop(1,'rgba(200,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=this.life*.2;ctx.strokeStyle='#ff6600';ctx.lineWidth=2;ctx.beginPath();ctx.arc(this.x,this.y,this.r*.9,0,Math.PI*2);ctx.stroke();ctx.restore();}
+  draw(){if(!this.active)return;ctx.save();ctx.globalAlpha=this.life*.65;const g=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.r);g.addColorStop(0,'#ffffaa');g.addColorStop(.25,'#ff8800');g.addColorStop(1,'rgba(200,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(this.x,this.y,Math.max(0,this.r),0,Math.PI*2);ctx.fill();ctx.globalAlpha=this.life*.2;ctx.strokeStyle='#ff6600';ctx.lineWidth=2;ctx.beginPath();ctx.arc(this.x,this.y,Math.max(0,this.r*.9),0,Math.PI*2);ctx.stroke();ctx.restore();}
 }
 
 // ── BULLET ─────────────────────────────────────────────────────────────────
