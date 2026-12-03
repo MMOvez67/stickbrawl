@@ -14,6 +14,8 @@
 Das alte 4-Spieler-Spiel liegt unverändert spielbar in `classic.html` (lädt `src/game.js`, `src/input.js` …).
 Keine Dependencies, kein Build-Step — reines Vanilla JS, alles läuft im Browser per Doppelklick.
 
+**One Bullet / „Ein Schuss“ (04.12.2026):** eigenes kleines Spiel in `einschuss.html` + `src/einschuss.js` (hängt an keiner anderen Datei). Jeden Tag ein Level für alle (Seed aus Tagesnummer, UTC), ein Schuss, 10 Abpraller, Fässer mit Kettenreaktion. Regelwerte stehen oben in `src/einschuss.js`; `genLevel`, `simulate`, `bestShot` sind rein und deterministisch. Speicherstand `oneBullet.v1`. Test: `node tests/einschuss.cjs`.
+
 ## Datei-Struktur
 ```
 stickbrawl/
