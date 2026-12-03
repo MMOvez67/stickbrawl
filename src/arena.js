@@ -76,12 +76,19 @@ class Fighter extends Player{
   tick(dt,w,tw,ex){
     if(this.alive){if(this.loadout&&!this.weapon)this.weapon=this.loadout;if(this.loadout)this.ammo=99;this.think();}
     super.tick(dt,w,tw,ex);
+    if(this.alive&&this.isVictor()){ // after the K.O. the winner stays on screen for the outro
+      if(this.x<24||this.x>W-24){this.x=clamp(this.x,24,W-24);this.vx=0;}
+      if(this.y>H-20){const pl=map.plats.reduce((b,q)=>!b||Math.abs(q.x+q.w/2-this.x)<Math.abs(b.x+b.w/2-this.x)?q:b,null);
+        if(pl){this.x=clamp(this.x,pl.x+20,pl.x+pl.w-20);this.y=pl.y;this.vy=0;this.vx=0;}}
+    }
     if(this.alive&&sim&&sim.mut==='LOWGRAV')this.vy-=GRAV*.55*dt*slowmo;
   }
-  takeDmg(a,kx,ky,fl,hs){const k=(sim&&sim.mut==='KNOCK'?2.3:1)/Math.sqrt(this.maxHp/100); // giants are heavy
+  isVictor(){return !!(sim&&sim.over&&sim.winner===this.team);}
+  takeDmg(a,kx,ky,fl,hs){if(this.isVictor())return 0;const k=(sim&&sim.mut==='KNOCK'?2.3:1)/Math.sqrt(this.maxHp/100); // giants are heavy
     return super.takeDmg(a,kx*k,ky*k,fl,hs);}
   think(){
     const o={L:false,R:false,U:false,A:false,P:false};this._in=o;
+    if(this.isVictor()&&!this.onGround){const p=nearestPlat(this);if(p){o.L=p.cx<this.x-6;o.R=p.cx>this.x+6;}return;}
     if(!sim||sim.tick<INTRO||sim.over)return;
     const ai=this.ai;
     if(--ai.t<=0||!ai.target||!ai.target.alive){
@@ -224,10 +231,10 @@ const drawWorld=()=>{
 
 // ── CLIP RECORDER ─────────────────────────────────────────────────────────
 const Rec={
-  mr:null,chunks:[],c:null,x:null,fmt:'9:16',cam:600,blob:null,
+  mr:null,chunks:[],c:null,x:null,fmt:'9:16',cam:600,zoom:0,blob:null,
   start(fmt){
     if(typeof MediaRecorder==='undefined'){this.mr=null;return false;}
-    this.fmt=fmt;this.blob=null;this.chunks=[];this.cam=600;
+    this.fmt=fmt;this.blob=null;this.chunks=[];this.cam=600;this.zoom=0;
     this.c=document.createElement('canvas');[this.c.width,this.c.height]=fmt==='9:16'?[1080,1920]:[1920,1080];
     this.x=this.c.getContext('2d');this.frame();
     const st=this.c.captureStream(30);
@@ -247,9 +254,15 @@ const Rec={
       x.fillStyle='#555';x.font='bold 44px Arial, sans-serif';x.fillText('vs',540,455);
       x.fillStyle=TEAM_COL[1];x.font='bold 64px Arial, sans-serif';x.fillText(title[1],540,530);
       // camera follows the action: 900x600 crop -> 1080x720
-      const al=players.filter(p=>p.alive);const tx=al.length?al.reduce((s,p)=>s+p.x,0)/al.length:600;
-      this.cam+=(clamp(tx,450,750)-this.cam)*.06;
-      x.drawImage(canvas,this.cam-450,0,900,600,0,600,1080,720);
+      // after the K.O. it zooms out to the whole arena so the winner is always in frame
+      const al=players.filter(p=>p.alive&&(sim.winner<0||!sim.over||p.team===sim.winner));
+      const tx=al.length?al.reduce((s,p)=>s+clamp(p.x,0,1200),0)/al.length:600;
+      this.zoom+=((sim.over?1:0)-this.zoom)*.08;
+      const w=900+300*this.zoom,dh=1080*600/w,dy=600+(720-dh)/2;
+      this.cam+=(clamp(tx,w/2,1200-w/2)-this.cam)*.08;
+      const left=clamp(this.cam-w/2,0,1200-w);
+      x.fillStyle='#0b1525';x.fillRect(0,600,1080,720);
+      x.drawImage(canvas,left,0,w,600,0,dy,1080,dh);
       x.font='bold 56px Arial, sans-serif';
       if(sim.over&&sim.koT>10){x.fillStyle=sim.winner>=0?TEAM_COL[sim.winner]:'#333';x.fillText(sim.winner>=0?`${TEAM_NAME[sim.winner]} WINS!`:'DRAW!',540,1480);
         x.fillStyle='#333';x.font='bold 46px Arial, sans-serif';x.fillText('Did you guess right?',540,1570);x.fillText('Comment your pick!',540,1635);}

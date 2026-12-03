@@ -108,7 +108,7 @@ Nach JEDEM commit der einen Bug fixt oder ein Feature hinzufügt:
 - 10 Duelle, ausbalanciert (die meisten 25–75 %; Minigun vs 10 Fäuste ~15 % = Außenseiter) ✅
 - Seeds deterministisch (Math.random nur in `withSim` geseedet, Audio-Rauschen eigenes RNG) ✅
 - Clip-Aufnahme 9:16/16:9 ✅
-- Kamera im 9:16-Clip folgt nach dem K.o. nicht immer dem Sieger 🟠 (offen)
+- Sieger bleibt nach dem K.o. im Bild (unverwundbar, fällt nicht mehr raus, Clip zoomt auf ganze Arena) ✅ (v6.1)
 - Test: `node tests/smoke.cjs` (braucht Playwright + Chromium)
 
 ### Aktueller Stand Classic (v5.6+)
