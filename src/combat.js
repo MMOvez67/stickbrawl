@@ -2,6 +2,9 @@
 // ── COMBAT ─────────────────────────────────────────────────────────────────
 // Reads global: players[], explosions[], blinkStrikes[], thrownWpns[]
 
+// Teams (Stick Arena): gleiche team-Nummer = kein Schaden untereinander. Ohne team wie bisher.
+const sameTeam=(a,b)=>a.team!==undefined&&a.team===b.team;
+
 const doCombat=()=>{
   const alive=players.filter(p=>p.active&&p.alive);
 
@@ -21,7 +24,7 @@ const doCombat=()=>{
     if(pb){
       const isFire=atk.weapon==='FLAME_FISTS',isSwd=atk.weapon==='SWORD';
       for(const def of alive){
-        if(def.id===atk.id||!boxOlp(pb,def.box()))continue;
+        if(def.id===atk.id||sameTeam(atk,def)||!boxOlp(pb,def.box()))continue;
         if(def.shielding&&def.weapon==='SHIELD'&&atk.facing!==def.facing){def.ammo--;if(def.ammo<=0)def.weapon=null;addPts(def.x,def.y-25,'#44aaff',5,3,2,.08);continue;}
         const kbx=isSwd?atk.facing*6.0:isFire?atk.facing*4.0:atk.facing*4.5;
         const kby=isSwd?-7.0:isFire?-5.0:-5.5;
@@ -33,7 +36,7 @@ const doCombat=()=>{
     for(const bul of atk.bullets){
       if(!bul.active||bul.reflected)continue;
       for(const def of alive){
-        if(def.id===atk.id)continue;
+        if(def.id===atk.id||sameTeam(atk,def))continue;
         // Directional shield
         if(def.shielding&&def.weapon==='SHIELD'&&Math.sign(bul.vx)===def.facing){
           bul.vx*=-1;bul.x+=bul.vx*10;bul.reflected=true;bul.reflectImmunity=def.id;
@@ -85,7 +88,7 @@ const doCombat=()=>{
   for(const bs of blinkStrikes){
     if(!bs.active)continue;const tip=bs.tip();
     for(const def of alive){
-      if(def.id===bs.owner||!pInBox(tip.x,tip.y,def.box()))continue;
+      if(def.id===bs.owner||sameTeam(players[bs.owner]||{},def)||!pInBox(tip.x,tip.y,def.box()))continue;
       def.takeDmg(55,bs.facing*14,-8);addPts(tip.x,tip.y,'#ff44ff',12,7,4,.1);addShake(3,8);bs.active=false;break;
     }
   }
