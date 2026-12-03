@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Bullet – one shot a day</title>
+<style>
+:root{--bg:#eef1f6;--panel:#fff;--ink:#1d2430;--mute:#6b7686;--line:#d9dfe8;--acc:#FF6B00;}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;max-width:640px;margin:0 auto;padding:12px 16px}
+h1{font-size:24px;font-weight:900;letter-spacing:-1px}h1 span{color:var(--acc)}
+.pill{font-weight:800;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:14px}
+main{max-width:640px;margin:0 auto;padding:0 16px 32px}
+canvas{display:block;width:100%;height:auto;border-radius:10px;background:#f6f7fb;border:1px solid var(--line);box-shadow:0 4px 18px rgba(20,30,50,.12);touch-action:none;cursor:crosshair}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-top:12px;padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,.btn{font:inherit;font-weight:700;border:1px solid var(--line);background:#f7f8fb;color:var(--ink);border-radius:8px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover:not(:disabled),.btn:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-size:18px;padding:12px 26px}
+.grow{flex:1}
+#info{font-size:14px;color:var(--mute)}
+#resTitle{font-size:24px;font-weight:900;margin-bottom:4px}#resMsg{color:var(--mute);margin-bottom:12px}
+.hint{font-size:12px;color:var(--mute);margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>ONE <span>BULLET</span></h1><div class="pill" id="streak">🔥 0</div></header>
+<main>
+  <div class="row" style="margin-bottom:10px">
+    <button id="mDaily" class="sel">DAILY <span id="dayNo"></span></button>
+    <button id="mPractice">PRACTICE</button>
+    <span id="info" class="grow" style="text-align:right"></span>
+  </div>
+  <canvas id="gc" width="900" height="900"></canvas>
+
+  <section class="panel" id="p-aim">
+    <div class="row">
+      <button id="aL" title="Aim left (←)">◀</button>
+      <button id="aR" title="Aim right (→)">▶</button>
+      <span class="grow"></span>
+      <button class="primary" id="fire">FIRE</button>
+    </div>
+    <p class="hint">One bullet. It bounces 10 times and goes through everyone. Tap the field to aim, arrow keys for fine aim, then FIRE (space). Barrels explode.</p>
+  </section>
+
+  <section class="panel" id="p-res" hidden>
+    <div id="resTitle"></div>
+    <div id="resMsg"></div>
+    <div class="row">
+      <button class="primary" id="share">SHARE RESULT</button>
+      <button id="clip">SAVE CLIP 9:16</button>
+      <a class="btn" id="clipDl" hidden download>DOWNLOAD CLIP</a>
+      <button id="replay">REPLAY</button>
+      <button id="next">NEXT LEVEL</button>
+    </div>
+    <p class="hint" id="resHint"></p>
+  </section>
+</main>
+<script src="src/einschuss.js"></script>
+</body>
+</html>
