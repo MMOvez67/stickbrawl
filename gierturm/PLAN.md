@@ -122,7 +122,7 @@ Mashl: „Wirklich gutes Spiel“, Name passt, Design wirkt zu sehr nach Standar
 2. **Gier sichtbar machen, ohne zu bevormunden.** Ab einem Pot über dem eigenen Bestwert pulsiert der BANK-Knopf und zeigt „NEW BEST – BANK?“. Keine automatische Bank.
 3. **Fummeln entschärfen.** Beim Zielen zeigt das Geisterbild unten am Turm, wo das Teil zuerst aufkommt (Auftreffpunkt). Kein Rückgängig.
 4. **Eigener Stil** (Stilvertrag unten). Keine Emojis in der Oberfläche (Teilen-Text darf welche haben).
-5. Handy-App, Steam, Shop mit Upgrades: nicht in v1, siehe §9 und `PARKPLATZ.md`.
+5. **Shop vor dem Upload** (Mashls Wahl, 04.12.2026): Tresor-Geld kauft Aussehen und Hilfen, Batch B3b. Handy-App und Steam: nicht in v1, siehe §9.
 
 ### Stilvertrag (ab B2b)
 - Eigene Palette als CSS-Variablen und Konstanten in `ansicht.js`, keine reinen Systemfarben. Richtung „Baustelle bei Tag“: warmes Papier-Weiß als Grund, tiefes Tintenblau für Text und Konturen, Signalgelb als Hauptfarbe (Gold/Gier), Teile-Stufen sicher = Schiefergrün-Grau, riskant = Bernstein, verrückt = Ziegelrot. Kontrast Text/Grund mindestens 4,5:1 (im Test berechnet).
@@ -131,6 +131,17 @@ Mashl: „Wirklich gutes Spiel“, Name passt, Design wirkt zu sehr nach Standar
 - Karten wie Spielkarten: Form groß, Faktor groß, Stufe als Band oben. Knöpfe mit kräftiger Kante unten (gedrückt = Kante weg).
 - Teile mit leichter Innenschattierung oder Musterstreifen je Stufe (Canvas, kein Bild), damit sie nach Material aussehen.
 - Bildschirmfotos nach jeder Stiländerung prüfen: wirkt nicht wie eine Standard-Vorlage, Zahlen sofort lesbar.
+
+### Shop (ab B3b)
+- Bezahlt wird aus dem Tresor. Gekauftes bleibt für immer (Speicherstand). Kein echtes Geld, keine Werbung, keine Zufallskisten.
+- **Aussehen** (in allen Modi erlaubt, ändert nichts an der Physik): vier Teile-Sätze (Standard, Holz, Stein, Glas), drei Hintergründe (Tag, Abend, Baustelle), Ruhm-Plattform in Gold. Formen und Maße bleiben gleich, nur Zeichnung und Farben.
+- **Hilfen** (nur im Üben, nie in der Tageswertung, höchstens eine pro Partie, vor dem Start gewählt, Kosten pro Benutzung):
+  - *Glue*: Das nächste Teil, das zur Ruhe kommt, wird mit dem darunter fest verbunden (Schweißgelenk im Kern).
+  - *Reroll*: einmal pro Partie das aktuelle Angebot neu ziehen (eigener Seed-Zweig `reroll`).
+  - *Wide base*: Plattform um 0,6 m breiter.
+- Die Hilfe ist eine Eingabe im Protokoll (`{type:'helper', id}` in Tick 0), damit Wiederholung, Hash und Clip exakt bleiben. Werte der Hilfen nur in `regeln.js`.
+- **Preise** stehen in `regeln.js` und werden aus Messungen gesetzt, nicht geschätzt: `balance.cjs` misst den Median-Bank-Betrag des *sorgfaeltig*-Bots, wenn er nach Zug 8 bankt (M). Startpreise: Aussehen 3–10 × M, Hilfen 1 × M pro Benutzung. Ziel: erster Kauf nach etwa 3–5 guten Partien. Begründung und Messwert in `PATCHNOTES.md`.
+- Der Shop ist ein eigenes Feld (Knopf SHOP im Angebot vor dem ersten Zug und im Ergebnis-Feld), im Stilvertrag aus §2b.
 
 ## 3. Physik-Grundlage (schon geprüft)
 
@@ -239,6 +250,14 @@ Vor jedem „fertig“:
 - B3-5 Tests dazu in `seite.test.cjs`.
 - **Gate G3.**
 
+### B3b – Shop (vor B4, Mashls Wahl)
+- B3b-1 Kern: Eingabe `helper` (Glue, Reroll, Wide base) mit Prüfungen (nur Tick 0 bzw. Reroll nur im Angebot, einmal; abgelehnt im Tagesmodus). `regeln.js`: Hilfen, Preise, Teile-Sätze.
+- B3b-2 `balance.cjs`: Messung M (Median-Bank nach Zug 8, *sorgfaeltig*) und Wirkung jeder Hilfe auf den Median der Züge (200 Seeds). Preise danach setzen, Eintrag in `PATCHNOTES.md`.
+- B3b-3 Shop-Feld: Kaufen, Auswählen, Tresor sinkt um genau den Preis; zu teuer = Knopf aus mit fehlendem Betrag.
+- B3b-4 Aussehen: Teile-Sätze und Hintergründe in `ansicht.js` (nur Zeichnung).
+- B3b-5 Tests in `kern.test.cjs` und `seite.test.cjs`.
+- **Gate G3b.**
+
 ### B4 – Feinschliff und Paket (erst nach Abnahme 1)
 - B4-1 Restliche Rückmeldung aus dem Spaßtest (nur Werte und Bedienung) und Balance-Bericht neu. Die großen Punkte sind schon in B2b.
 - B4-2 Saft: Partikel beim Aufprall, leichtes Bildwackeln bei schweren Teilen, Pot zählt hoch, Karten zeigen „Pot wird …“.
@@ -283,6 +302,13 @@ Vor jedem „fertig“:
 - Serie zählt bei zwei Tagen in Folge auf 2 und fällt nach einem ausgelassenen Tag auf 1.
 - Teilen-Text enthält Tagesnummer, Anzahl Teile und Betrag; Clip-Knopf liefert eine `blob:`-Datei.
 
+**G3b – Shop:**
+- Wiederholung mit Hilfe: für 30 Bot-Partien je Hilfe gleicher `hash` und `result`.
+- Hilfen werden im Tagesmodus abgelehnt; Tageskarten bleiben gleich, egal was gekauft ist.
+- Jede Hilfe verbessert den Median der Züge beim *sorgfaeltig*-Bot um höchstens 30 % (sonst ist sie zu stark), Messwerte in `STAND.md`.
+- Kauf senkt den Tresor um genau den Preis; Besitz übersteht Neuladen; Kauf über dem Tresor wird abgelehnt.
+- Alle Teile-Sätze und Hintergründe zeichnen ohne JS-Fehler, Bildzeit-Mittel mit 25 Teilen unter 8 ms.
+
 **G4 – Paket:**
 - Alle Tests grün, auch die der anderen Spiele.
 - `dist/greed-tower.html` läuft allein per Doppelklick (Test lädt die Datei über `file://` und spielt eine Bot-Partie).
@@ -304,7 +330,7 @@ Antwort „ja“ auf Frage 1 genügt für B4. Bei „nein“: eine Runde Nachbes
 
 ## 9. Nicht in dieser Version
 
-Steam-Fassung, Handy-App (Store), Online-Bestenliste, weitere Teile, Wind und andere Störungen, Shop mit Upgrades und Freischaltungen (Tresor ist schon da, Ausgeben kommt später), eigene Musik, Übersetzungen. Alles steht in `PARKPLATZ.md`.
+Steam-Fassung, Handy-App (Store), Online-Bestenliste, weitere Teile, Wind und andere Störungen, Hilfen in der Tageswertung, echtes Geld, eigene Musik, Übersetzungen. Alles steht in `PARKPLATZ.md`.
 
 ## 10. Startprompt für den Umsetzer
 
@@ -312,7 +338,7 @@ Steam-Fassung, Handy-App (Store), Online-Bestenliste, weitere Teile, Wind und an
 Du baust das Browserspiel Gierturm im Repo mmovez67/stickbrawl, Ordner gierturm/.
 Der Vertrag ist gierturm/PLAN.md. Lies zuerst PLAN.md, dann gierturm/STAND.md und
 gierturm/OFFEN.md, falls vorhanden.
-Arbeite genau den nächsten offenen Batch aus Abschnitt 6 ab (Reihenfolge B2b, B3, B4),
+Arbeite genau den nächsten offenen Batch aus Abschnitt 6 ab (Reihenfolge B2b, B3, B3b, B4),
 halte dich an Abschnitt 0 und prüfe dich nach Abschnitt 5. Fertig ist der Batch erst,
 wenn sein Gate aus Abschnitt 7 grün ist. Dann: Pull Request öffnen, bei grünen Tests
 selbst zusammenführen, STAND.md ergänzen und Mashl in höchstens 80 Wörtern berichten.

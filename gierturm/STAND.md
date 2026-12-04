@@ -3,7 +3,7 @@
 Neueste Einträge oben. Zahlen nur aus Testausgaben.
 
 ## 04.12.2026 – Abnahme 1 bestanden, Plan v1.1
-Mashl: Frage 1 „ja, auf jeden Fall“. BANK wird ignoriert (kein Tresor, nichts zu kaufen), Design wirkt zu standardmäßig. Folgen in PLAN §2b, neuer Batch **B2b** (Tresor, BANK-Hinweis, Auftreffpunkt, eigener Stil) vor B3. Shop/Upgrades und Handy-App im Parkplatz.
+Mashl: Frage 1 „ja, auf jeden Fall“. BANK wird ignoriert (kein Tresor, nichts zu kaufen), Design wirkt zu standardmäßig. Folgen in PLAN §2b, neuer Batch **B2b** (Tresor, BANK-Hinweis, Auftreffpunkt, eigener Stil) vor B3. Handy-App im Parkplatz. Mashl wählt „Shop vor dem Upload“: neuer Batch **B3b** (PLAN §2b Shop, Gate G3b). Reihenfolge B2b, B3, B3b, B4.
 
 **Nächster Schritt:** B2b.
 
