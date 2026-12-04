@@ -243,11 +243,11 @@ Vor jedem „fertig“:
 - **Gate G2b**, danach Bildschirmfotos an Mashl (kein Warten, weiter mit B3).
 
 ### B3 – Täglich, Teilen, Clip
-- B3-1 Tagesmodus, Üben, `?p=`, Speicherstand (erweitert den aus B2b-1), Serie, Statistik. Tresor zählt in beiden Modi.
-- B3-2 Wiederherstellen einer laufenden Tagespartie nach dem Neuladen.
-- B3-3 SHARE RESULT (Zwischenablage, Rückfall `prompt`).
-- B3-4 `clip.js`: Finale als 9:16-Clip, Download-Knopf.
-- B3-5 Tests dazu in `seite.test.cjs`.
+- B3-1 ✅ Tagesmodus, Üben, `?p=`, Speicherstand (erweitert den aus B2b-1), Serie, Statistik. Tresor zählt in beiden Modi.
+- B3-2 ✅ Wiederherstellen einer laufenden Tagespartie nach dem Neuladen.
+- B3-3 ✅ SHARE RESULT (Zwischenablage, Rückfall `prompt`).
+- B3-4 ✅ `clip.js`: Finale als 9:16-Clip, Download-Knopf.
+- B3-5 ✅ Tests dazu in `seite.test.cjs`.
 - **Gate G3.**
 
 ### B3b – Shop (vor B4, Mashls Wahl)

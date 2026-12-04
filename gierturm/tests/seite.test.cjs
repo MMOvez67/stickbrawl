@@ -78,6 +78,65 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
     ok(low.length===0,`G2b Kontrast Text/Grund ≥ 4,5:1 (min ${Math.min(...c.map(x=>x.r)).toFixed(2)}${low.length?'; zu niedrig: '+low.map(x=>x.p+' '+x.r.toFixed(2)).join(', '):''})`);
     await page.close();
   }
+  // ── G3: Täglich, Teilen, Clip (eigener Browser-Kontext, gestellte Uhr über localStorage gtTestNow) ──
+  {
+    const DAY=n=>Date.UTC(2026,11,n,12);   // Tag n im Dezember 2026 = Tagesnummer n
+    const ctx=await browser.newContext({viewport:{width:390,height:844},permissions:['clipboard-read','clipboard-write']});
+    await ctx.addInitScript(()=>{window.GT_NOW=()=>+(localStorage.getItem('gtTestNow')||Date.now());});
+    const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+    page.on('dialog',d=>{errors.push('Dialog: '+d.message());d.dismiss();});
+    const ready=()=>page.waitForFunction(()=>window.GT&&GT.test&&GT.test.run);
+    const load=async t=>{await page.evaluate(t=>localStorage.setItem('gtTestNow',String(t)),t);await page.reload();await ready();};
+    const info=()=>page.evaluate(()=>({mode:GT.test.mode,day:GT.test.day,seed:GT.test.run.seed,offers:[1,2,3,4,5,6,7,8].map(t=>GT.kern.offers(GT.test.run.seed,t).join('+')).join(' '),st:GT.test.state(),save:GT.test.save(),h:GT.test.hashes()}));
+    await page.goto(URL);await ready();
+    await load(DAY(10));const a=await info();
+    await load(DAY(10)+5*3600e3);const b=await info();
+    ok(a.mode==='daily'&&a.day===10&&b.day===10&&a.seed===b.seed&&a.offers===b.offers,`G3 zwei Aufrufe am selben Tag: dieselben Karten (Tag ${a.day}, Seed ${a.seed})`);
+    await load(DAY(11));const c=await info();
+    ok(c.day===11&&c.seed!==a.seed&&c.offers!==a.offers,`G3 gestellte Uhr auf den nächsten Tag: andere Karten (Tag ${c.day}, Seed ${c.seed})`);
+    // Tag 10: zwei Teile, dann Neuladen mitten in der Partie
+    await load(DAY(10));
+    await page.evaluate(()=>GT.test.humanPlay('sorgfaeltig',{maxPieces:2,doBank:false}));
+    const m1=await info();
+    await load(DAY(10));const m2=await info();
+    ok(m1.st.settled===2&&m2.mode==='daily'&&m2.st.turn===m1.st.turn&&m2.st.pot===m1.st.pot&&m2.h.restored===m1.h.saved&&m1.h.saved===m1.h.now,`G3 Neuladen nach 2 Teilen stellt Zug ${m2.st.turn}, Pot ${m2.st.pot} und Turm wieder her (Hash gleich)`);
+    // Neuladen mitten im Fall
+    await page.click('#card0');await page.waitForTimeout(100);await page.click('#drop');
+    const f1=await info();await load(DAY(10));const f2=await info();
+    ok(f1.st.state==='fall'||f1.st.settled===3,'G3 Abwurf vor dem Neuladen ausgeführt');
+    ok(f2.h.restored===f1.h.saved&&f2.mode==='daily'&&f2.st.settled<=3,`G3 Neuladen mitten im Fall: Zustand beim Abwurf wiederhergestellt (Hash gleich)`);
+    // Tag 10 beenden (BANK nach 3 Teilen)
+    const end10=await page.evaluate(()=>GT.test.humanPlay('sorgfaeltig',{maxPieces:3,doBank:true}));
+    ok(end10.state==='banked'&&end10.save.daily.done&&end10.save.streak===1&&end10.save.lastDay===10,`G3 Tagespartie 10 beendet: BANKED ${end10.result.banked}, Serie ${end10.save.streak}`);
+    await page.waitForFunction(()=>GT.test.state().panel==='p-res',null,{timeout:10000});
+    await page.waitForTimeout(700);await page.screenshot({path:path.join(SHOTS,'390-8-tag-ergebnis.png')});
+    // keine zweite zählende Partie heute
+    await load(DAY(10)+3600e3);let d=await info();
+    await page.evaluate(()=>GT.test.startDaily());const d2=await info();
+    ok(d.mode==='daily'&&d.st.state==='banked'&&d2.st.state==='banked'&&d2.save.runs===end10.save.runs&&d.st.result.banked===end10.result.banked,`G3 nach beendeter Tagespartie keine zweite zählende Partie (Neuladen zeigt BANKED ${d.st.result.banked}, Partien ${d2.save.runs})`);
+    await page.waitForFunction(()=>GT.test.state().panel==='p-res',null,{timeout:10000});
+    // Teilen
+    await page.click('#share');await page.waitForTimeout(200);
+    const share=await page.evaluate(()=>navigator.clipboard.readText());
+    const pieces=(share.match(/🧱/gu)||[]).length;
+    ok(share.startsWith('GREED TOWER #10')&&pieces===end10.result.pieces&&share.includes(`Banked ${GT_fmt(end10.result.banked)} with ${end10.result.pieces} pieces`),`G3 Teilen-Text mit Tagesnummer, ${pieces} Teilen und Betrag: ${JSON.stringify(share)}`);
+    // Clip
+    const clip=await page.evaluate(()=>GT.test.makeClip());
+    const dl=await page.evaluate(()=>{const a=document.getElementById('clipDl');return{hidden:a.hidden,href:a.href,name:a.download};});
+    ok(clip&&clip.url.startsWith('blob:')&&clip.size>10000&&!dl.hidden&&dl.href===clip.url,`G3 Clip-Knopf liefert blob:-Datei (${clip?Math.round(clip.size/1024)+' KB, '+clip.frames+' Bilder, '+clip.seconds.toFixed(1)+' s, '+clip.mime:'keine'})`);
+    if(clip){const b64=await page.evaluate(async u=>{const buf=new Uint8Array(await (await fetch(u)).arrayBuffer());let s='';for(let i=0;i<buf.length;i+=32768)s+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return btoa(s);},clip.url);fs.writeFileSync(path.join(SHOTS,'clip-tag10.webm'),Buffer.from(b64,'base64'));}
+    // Serie: Tag 11 -> 2, Tag 13 (Tag 12 ausgelassen) -> 1
+    await load(DAY(11));const e11=await page.evaluate(()=>GT.test.humanPlay('sorgfaeltig',{maxPieces:2,doBank:true}));
+    await load(DAY(13));const e13=await page.evaluate(()=>GT.test.humanPlay('schlampig',{maxPieces:2,doBank:true}));
+    ok(e11.save.streak===2&&e13.save.streak===1&&e13.save.lastDay===13,`G3 Serie: Tag 11 → ${e11.save.streak}, Tag 13 nach ausgelassenem Tag 12 → ${e13.save.streak}`);
+    ok(e13.save.runs===3&&e13.save.busts===(e13.state==='bust'?1:0),`G3 Statistik: ${e13.save.runs} Partien, ${e13.save.busts} mit Bust`);
+    // Üben über ?p=
+    await page.goto(URL+'?p=12345');await ready();const p=await info();
+    ok(p.mode==='practice'&&p.seed===12345&&p.save.daily.day===13,`G3 ?p=12345 öffnet eine Übungspartie mit Seed ${p.seed}, Tagespartie bleibt gespeichert`);
+    await page.screenshot({path:path.join(SHOTS,'390-9-ueben.png')});
+    ok(errors.length===0,`G3 keine JS-Fehler${errors.length?': '+errors.slice(0,3).join(' | '):''}`);
+    await ctx.close();
+  }
   // Einzeldatei aus build.cjs (falls gebaut): lädt allein und spielt eine Bot-Partie
   const DIST=path.resolve(__dirname,'../dist/greed-tower.html');
   if(fs.existsSync(DIST)){

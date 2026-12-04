@@ -2,6 +2,19 @@
 
 Neueste Einträge oben. Zahlen nur aus Testausgaben.
 
+## 04.12.2026 – B3 fertig (Gate G3 grün)
+**Erledigt:** B3-1 bis B3-5.
+- Start ohne Parameter = Tagespartie (`DAILY #n` in der Kopfzeile, antippen wechselt zu PRACTICE); `?p=<Seed>` öffnet eine Übungspartie. Tresor zählt in beiden Modi, Bot-Partien nie.
+- Speicherstand `greedTower.v1` erweitert: `busts`, `streak`, `lastDay`, `daily {day, log, tick, done, endTick}`. Gespeichert wird nach jeder Eingabe und wenn ein Teil ruht.
+- Neuladen stellt die Tagespartie aus Protokoll und Tick wieder her (`replay(seed, log, tick)`), auch mitten im Fall; eine beendete Tagespartie wird nur angezeigt.
+- Ergebnis-Feld: Serie, Partien, Bust-Quote; SHARE RESULT (Zwischenablage, Rückfall `prompt`); SAVE CLIP 9:16 mit Download-Link; PRACTICE RUN bzw. PLAY TODAY.
+- `src/clip.js`: spielt das Finale aus Seed und Protokoll neu ab (vorgespult bis kurz vor die vorletzte Wahl, Denkpausen übersprungen), 1080 × 1920 webm mit Ton, oben Name und Tag, unten Pot bzw. Ergebnis und „How greedy are you?“, 2 s Standbild.
+- Uhr für Tests über `window.GT_NOW` stellbar.
+
+**Gate G3:** `seite.test.cjs` grün (390 × 844, eigener Kontext, gestellte Uhr): Tag 10 zweimal geladen = gleiche Karten, Tag 11 andere; Neuladen nach 2 Teilen und mitten im Fall: Hash gleich; nach beendeter Tagespartie keine zweite (Partien bleiben 1); Teilen-Text „GREED TOWER #10 / 🧱🧱🧱 💰 / Banked 1,796 with 3 pieces / …“; Clip blob: 1.203 KB, 5,4 s, vp9 + opus, 1080 × 1920 (ffprobe); Serie Tag 11 → 2, Tag 13 → 1; `?p=12345` → Übung Seed 12345. G2/G2b weiter grün, Bildzeit 25 Teile Mittel 0,44 ms. `physik`, `kern`, `physik-chromium`, `einschuss`, `smoke` grün. Einzeldatei 413 KB.
+
+**Nächster Schritt:** B3b (Shop).
+
 ## 04.12.2026 – B2b fertig (Gate G2b grün)
 **Erledigt:** B2b-1 bis B2b-5.
 - Tresor (`greedTower.v1`: vault, best, runs), VAULT und BEST in der Kopfzeile, Tresor zählt nach BANK hoch, Ergebnis-Feld zeigt „Vault +… = …“ bzw. „Vault is safe“. Bot-Partien zählen nicht.
