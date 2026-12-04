@@ -125,7 +125,7 @@ Mashl: „Wirklich gutes Spiel“, Name passt, Design wirkt zu sehr nach Standar
 5. **Shop vor dem Upload** (Mashls Wahl, 04.12.2026): Tresor-Geld kauft Aussehen und Hilfen, Batch B3b. Handy-App und Steam: nicht in v1, siehe §9.
 
 ### Stilvertrag (ab B2b)
-- Eigene Palette als CSS-Variablen und Konstanten in `ansicht.js`, keine reinen Systemfarben. Richtung „Baustelle bei Tag“: warmes Papier-Weiß als Grund, tiefes Tintenblau für Text und Konturen, Signalgelb als Hauptfarbe (Gold/Gier), Teile-Stufen sicher = Schiefergrün-Grau, riskant = Bernstein, verrückt = Ziegelrot. Kontrast Text/Grund mindestens 4,5:1 (im Test berechnet).
+- Eigene Palette als CSS-Variablen und Konstanten in `ansicht.js`, keine reinen Systemfarben. Richtung „Baustelle bei Tag“: warmes Papier-Weiß als Grund, tiefes Tintenblau für Text und Konturen, Signalgelb als Hauptfarbe (Gold/Gier), Teile-Stufen sicher = Schiefergrün-Grau, riskant = Bernstein, verrückt = Ziegelrot. Kontrast Text/Grund mindestens 4,5:1 (im Test berechnet). Umgesetzt in B2b: Barlow Condensed (OFL), Werte in `index.html` (:root) und `ansicht.js` (COL).
 - Eine Schrift mit Charakter für Zahlen und Überschriften, lokal eingebettet (OFL, z. B. eine kondensierte Grotesk), Lizenz in `gierturm/LIZENZEN.md`. Fließtext darf Systemschrift bleiben. Keine Schrift von einem CDN.
 - Ikonen als eigenes Inline-SVG (Ton an/aus, Drehen, Links/Rechts), keine Emojis.
 - Karten wie Spielkarten: Form groß, Faktor groß, Stufe als Band oben. Knöpfe mit kräftiger Kante unten (gedrückt = Kante weg).
@@ -235,11 +235,11 @@ Vor jedem „fertig“:
 - **Gate G2**, danach Bericht mit der Bitte um **Abnahme 1 (Spaßtest)**. Nicht warten: weiter mit B3.
 
 ### B2b – Rückmeldung Spaßtest: Tresor und eigener Stil (vor B3)
-- B2b-1 Tresor: `vault`, `best`, `runs` im Speicherstand `greedTower.v1` (Grundlage für B3-1); nach BANK zählt der Pot hoch in den Tresor; Angebot und Kopfzeile zeigen VAULT und BEST.
-- B2b-2 BANK-Knopf: zeigt immer den Pot; über dem Bestwert Hinweis „NEW BEST – BANK?“ mit Pulsieren.
-- B2b-3 Auftreffpunkt beim Zielen (Markierung, wo das Teil zuerst den Turm oder die Plattform berührt; reine Geometrie aus `bbox`/Formen, kein Physik-Vorlauf).
-- B2b-4 Stilvertrag aus §2b umsetzen: Palette, Schrift, SVG-Ikonen, Karten, Knöpfe, Teile-Material. Keine Emojis in der Oberfläche.
-- B2b-5 Tests in `seite.test.cjs`: Tresor steigt nach BANK um genau den Pot und bleibt nach Bust gleich; Speicherstand übersteht Neuladen; keine Emojis im sichtbaren Text; Kontrast ≥ 4,5:1 für Text auf Grund; G2-Prüfungen weiter grün.
+- B2b-1 ✅ Tresor: `vault`, `best`, `runs` im Speicherstand `greedTower.v1` (Grundlage für B3-1); nach BANK zählt der Pot hoch in den Tresor; Angebot und Kopfzeile zeigen VAULT und BEST.
+- B2b-2 ✅ BANK-Knopf: zeigt immer den Pot; über dem Bestwert Hinweis „NEW BEST – BANK?“ mit Pulsieren.
+- B2b-3 ✅ Auftreffpunkt beim Zielen (Markierung, wo das Teil zuerst den Turm oder die Plattform berührt; reine Geometrie aus `bbox`/Formen, kein Physik-Vorlauf).
+- B2b-4 ✅ Stilvertrag aus §2b umsetzen: Palette, Schrift, SVG-Ikonen, Karten, Knöpfe, Teile-Material. Keine Emojis in der Oberfläche.
+- B2b-5 ✅ Tests in `seite.test.cjs`: Tresor steigt nach BANK um genau den Pot und bleibt nach Bust gleich; Speicherstand übersteht Neuladen; keine Emojis im sichtbaren Text; Kontrast ≥ 4,5:1 für Text auf Grund; G2-Prüfungen weiter grün.
 - **Gate G2b**, danach Bildschirmfotos an Mashl (kein Warten, weiter mit B3).
 
 ### B3 – Täglich, Teilen, Clip

@@ -3,48 +3,75 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f1e7">
 <title>Greed Tower – stack or bank</title>
 <style>
-:root{--bg:#f3f1ec;--panel:#fff;--ink:#1d2430;--mute:#6b7686;--line:#dcd8cf;--gold:#e8a317;--safe:#8b9bb4;--risky:#f08a24;--crazy:#e0483a;--good:#2f9e5b}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-style:normal;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
+/* Stilvertrag PLAN §2b: Papier, Tinte, Signalgelb; Stufen Schiefer, Bernstein, Ziegel */
+:root{--paper:#f6f1e7;--paper2:#ebe3d2;--card:#fffdf7;--ink:#1f2a44;--ink2:#545e73;--line:#d8cdb6;--gold:#f2b705;--gold2:#c99400;
+  --safe:#56695f;--risky:#d9821a;--crazy:#b8402b;--good:#2b7149;--shadow:#1f2a44;
+  --head:'Barlow Condensed',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;--body:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
-html,body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
-body{min-height:100dvh;overflow-x:hidden}
-header{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto;padding:10px 16px 6px}
-h1{font-size:22px;font-weight:900;letter-spacing:-.5px;white-space:nowrap}h1 b{color:var(--gold)}
+html,body{background:var(--paper);color:var(--ink);font-family:var(--body)}
+body{min-height:100dvh;overflow-x:hidden;background:linear-gradient(180deg,var(--paper) 0%,var(--paper2) 100%)}
+header{display:flex;align-items:center;gap:8px;max-width:980px;margin:0 auto;padding:10px 16px 6px}
+h1{font-family:var(--head);font-size:30px;font-weight:800;letter-spacing:.5px;line-height:1;white-space:nowrap;text-transform:uppercase}
+h1 b{color:var(--ink);background:var(--gold);padding:0 5px;border-radius:3px;margin-left:2px}
 .grow{flex:1}
-.pill{font-weight:800;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 12px;white-space:nowrap}
+.stat{font-family:var(--head);font-weight:700;font-size:15px;letter-spacing:.4px;color:var(--ink2);line-height:1.05;text-align:right;white-space:nowrap}
+.stat span{display:block;font-size:20px;font-weight:800;color:var(--ink);letter-spacing:0}
+.tag{font-family:var(--head);font-weight:800;font-size:13px;letter-spacing:1px;border:2px solid var(--ink);border-radius:4px;padding:1px 6px;white-space:nowrap}
 .wrap{max-width:980px;margin:0 auto;padding:4px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
-canvas{display:block;width:min(100%,calc((100dvh - 320px)*9/16));min-width:220px;aspect-ratio:9/16;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 4px 18px rgba(20,30,50,.10);touch-action:none;cursor:crosshair;background:#eef1f5}
+canvas{display:block;width:min(100%,calc((100dvh - 330px)*9/16));min-width:220px;aspect-ratio:9/16;height:auto;border-radius:10px;border:2px solid var(--ink);box-shadow:0 5px 0 var(--shadow);touch-action:none;cursor:crosshair;background:var(--paper)}
 .side{width:100%;max-width:520px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:196px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:10px;box-shadow:0 5px 0 var(--shadow);padding:10px;min-height:206px;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .row{display:flex;gap:8px;align-items:stretch}
-button{font:inherit;font-weight:800;border:1px solid var(--line);background:#f8f7f4;color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;touch-action:manipulation}
-button:hover:not(:disabled){border-color:var(--ink)}
-button:disabled{opacity:.4;cursor:default}
-.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-.bank{background:var(--good);border-color:var(--good);color:#fff;font-size:17px}
-.card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-width:2px;text-align:center}
-.card svg{width:52px;height:52px}
-.card .nm{font-size:16px}
-.card .tier{font-size:11px;letter-spacing:.5px;color:var(--mute)}
-.card .fx{font-size:20px}
-.card .to{font-size:12px;color:var(--mute);font-weight:700}
-.card.safe{border-color:var(--safe)}.card.risky{border-color:var(--risky)}.card.crazy{border-color:var(--crazy)}
-.big{font-size:18px;padding:12px}
-.hint{font-size:12px;color:var(--mute);text-align:center}
-#resTitle{font-size:24px;font-weight:900;text-align:center}
-#resMsg{color:var(--mute);text-align:center;font-weight:700}
-#fallMsg{text-align:center;font-weight:800;color:var(--mute)}
+button{font-family:var(--head);font-weight:800;font-size:18px;letter-spacing:.6px;text-transform:uppercase;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:8px;padding:9px 12px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 var(--shadow);transition:transform .05s,box-shadow .05s;display:flex;align-items:center;justify-content:center;gap:6px}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:0 0 0 var(--shadow)}
+button:disabled{opacity:.45;cursor:default}
+button svg{width:22px;height:22px;flex:none}
+.icon{padding:6px 8px;box-shadow:0 3px 0 var(--shadow)}
+.primary{background:var(--ink);color:var(--paper)}
+.bank{background:var(--gold);font-size:21px;padding:11px 12px}
+.bank.hot{animation:pulse 0.9s ease-in-out infinite}
+@keyframes pulse{0%,100%{background:var(--gold)}50%{background:#ffd84d;transform:scale(1.02)}}
+.card{flex:1;min-width:0;flex-direction:column;gap:0;padding:0 0 8px;text-transform:none;overflow:hidden;background:var(--card)}
+.card .band{align-self:stretch;font-size:14px;letter-spacing:2px;color:var(--card);padding:3px 0;text-transform:uppercase}
+.card.safe .band{background:var(--safe)}.card.risky .band{background:var(--risky);color:var(--ink)}.card.crazy .band{background:var(--crazy)}
+.card svg{width:58px;height:58px;margin:6px 0 2px}
+.card .nm{font-size:17px;letter-spacing:.5px;text-transform:uppercase}
+.card .fx{font-size:34px;line-height:1}
+.card .to{font-family:var(--body);font-size:12px;color:var(--ink2);font-weight:700;letter-spacing:0;margin-top:2px}
+.big{font-size:20px;padding:12px}
+.hint{font-size:12px;color:var(--ink2);text-align:center}
+.vaultline{display:flex;justify-content:space-between;font-family:var(--head);font-weight:700;font-size:15px;letter-spacing:.5px;color:var(--ink2)}
+.vaultline b{color:var(--ink);font-weight:800}
+#resTitle{font-family:var(--head);font-size:34px;font-weight:800;text-align:center;line-height:1}
+#resMsg,#resVault{color:var(--ink2);text-align:center;font-weight:700}
+#resVault{font-family:var(--head);font-size:19px;letter-spacing:.4px}
+#fallMsg{font-family:var(--head);text-align:center;font-weight:800;font-size:24px;letter-spacing:1px;color:var(--ink2)}
+@media (max-width:440px){
+  header{flex-wrap:wrap;gap:6px 8px;padding:8px 12px 4px}
+  h1{font-size:26px}
+  .stat{font-size:13px}.stat span{font-size:17px}
+  .tag{font-size:11px}
+  .wrap{padding:4px 12px 14px}
+}
 @media (min-width:820px){
-  .wrap{flex-direction:row;align-items:flex-start;justify-content:center;gap:18px}
-  canvas{width:min(calc((100dvh - 80px)*9/16),540px)}
+  .wrap{flex-direction:row;align-items:flex-start;justify-content:center;gap:22px}
+  canvas{width:min(calc((100dvh - 90px)*9/16),540px)}
   .side{width:340px;flex:none}
-  .panel{min-height:240px}
+  .panel{min-height:250px}
 }
 </style>
 </head>
 <body>
-<header><h1>GREED <b>TOWER</b></h1><span class="pill" id="mode">PRACTICE</span><span class="grow"></span><button id="mute" title="Sound on/off" aria-label="Sound on/off">🔊</button></header>
+<header>
+  <h1>Greed<b>Tower</b></h1><span class="tag" id="mode">PRACTICE</span><span class="grow"></span>
+  <div class="stat">VAULT<span id="vault">0</span></div><div class="stat">BEST<span id="best">—</span></div>
+  <button class="icon" id="mute" title="Sound on/off" aria-label="Sound on/off"></button>
+</header>
 <div class="wrap">
   <canvas id="gc" width="540" height="960"></canvas>
   <div class="side">
@@ -57,20 +84,21 @@ button:disabled{opacity:.4;cursor:default}
     </section>
     <section class="panel" id="p-aim" hidden>
       <div class="row">
-        <button class="big" id="left" aria-label="Move left">◀</button>
-        <button class="big grow" id="rot">ROTATE</button>
-        <button class="big" id="right" aria-label="Move right">▶</button>
+        <button class="big" id="left" aria-label="Move left"></button>
+        <button class="big grow" id="rot"></button>
+        <button class="big" id="right" aria-label="Move right"></button>
       </div>
       <button class="big primary" id="drop">DROP</button>
-      <p class="hint">Drag or move over the field to aim. Keys: ← → · R rotate · Space drop</p>
+      <p class="hint">Drag or move over the field to aim. The dashed bracket shows where it lands. Keys: arrows · R rotate · Space drop</p>
     </section>
     <section class="panel" id="p-fall" hidden>
-      <div id="fallMsg">Falling…</div>
+      <div id="fallMsg">FALLING…</div>
       <p class="hint" id="fallHint">Wait until the tower stands still. Anything below the red line is a bust.</p>
     </section>
     <section class="panel" id="p-res" hidden>
       <div id="resTitle"></div>
       <div id="resMsg"></div>
+      <div id="resVault"></div>
       <button class="big primary" id="newRun">NEW RUN</button>
     </section>
   </div>
