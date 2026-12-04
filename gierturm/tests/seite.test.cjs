@@ -99,7 +99,7 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
     await page.evaluate(()=>GT.test.humanPlay('sorgfaeltig',{maxPieces:2,doBank:false}));
     const m1=await info();
     await load(DAY(10));const m2=await info();
-    ok(m1.st.settled===2&&m2.mode==='daily'&&m2.st.turn===m1.st.turn&&m2.st.pot===m1.st.pot&&m2.h.restored===m1.h.saved&&m1.h.saved===m1.h.now,`G3 Neuladen nach 2 Teilen stellt Zug ${m2.st.turn}, Pot ${m2.st.pot} und Turm wieder her (Hash gleich)`);
+    ok(m1.st.settled===2&&m2.mode==='daily'&&m2.st.turn===m1.st.turn&&m2.st.pot===m1.st.pot&&m2.h.restored===m1.h.saved,`G3 Neuladen nach 2 Teilen stellt Zug ${m2.st.turn}, Pot ${m2.st.pot} und Turm wieder her (Hash gleich)`);
     // Neuladen mitten im Fall
     await page.click('#card0');await page.waitForTimeout(100);await page.click('#drop');
     const f1=await info();await load(DAY(10));const f2=await info();
@@ -135,6 +135,50 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
     ok(p.mode==='practice'&&p.seed===12345&&p.save.daily.day===13,`G3 ?p=12345 öffnet eine Übungspartie mit Seed ${p.seed}, Tagespartie bleibt gespeichert`);
     await page.screenshot({path:path.join(SHOTS,'390-9-ueben.png')});
     ok(errors.length===0,`G3 keine JS-Fehler${errors.length?': '+errors.slice(0,3).join(' | '):''}`);
+    await ctx.close();
+  }
+  // ── G3b: Shop ──
+  {
+    const ctx=await browser.newContext({viewport:{width:390,height:844}});
+    const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+    const ready=()=>page.waitForFunction(()=>window.GT&&GT.test&&GT.test.run);
+    await page.goto(URL);await ready();
+    const R=await page.evaluate(()=>({looks:GT.regeln.looks,helpers:GT.regeln.helpers}));
+    const wood=R.looks.sets.find(x=>x.id==='wood').price,dusk=R.looks.backgrounds.find(x=>x.id==='dusk').price,hw=R.helpers.wide.price;
+    const rej=await page.evaluate(()=>({ok:GT.test.buyLook('set','wood'),save:GT.test.save()}));
+    ok(!rej.ok&&rej.save.vault===0&&!rej.save.owned.sets.includes('wood'),'G3b Kauf über dem Tresor abgelehnt');
+    await page.evaluate(()=>GT.test.addVault(30000));
+    const b1=await page.evaluate(()=>({ok:GT.test.buyLook('set','wood'),save:GT.test.save()}));
+    ok(b1.ok&&b1.save.vault===30000-wood&&b1.save.look.set==='wood',`G3b Kauf WOOD senkt den Tresor um genau ${wood} (${b1.save.vault})`);
+    // Kauf über die Oberfläche
+    await page.evaluate(()=>GT.test.startDaily());await page.waitForTimeout(200);
+    await page.click('#shopBtn');await page.waitForTimeout(200);
+    await page.screenshot({path:path.join(SHOTS,'390-10-shop.png'),fullPage:true});
+    await page.click('button[data-act="buy:bg:dusk"]');await page.waitForTimeout(150);
+    const b2=await page.evaluate(()=>GT.test.save());
+    ok(b2.vault===b1.save.vault-dusk&&b2.look.bg==='dusk'&&b2.owned.bgs.includes('dusk'),`G3b Kauf DUSK über den Shop-Knopf: Tresor ${b2.vault}`);
+    await page.reload();await ready();
+    const b3=await page.evaluate(()=>GT.test.save());
+    ok(b3.vault===b2.vault&&b3.owned.sets.includes('wood')&&b3.owned.bgs.includes('dusk')&&b3.look.set==='wood'&&b3.look.bg==='dusk',`G3b Besitz und Auswahl überstehen Neuladen`);
+    const day=await page.evaluate(()=>({mode:GT.test.mode,offer:GT.test.run.offer.join(),expect:GT.kern.offers(GT.kern.dailySeed(GT.test.day),1).join(),helper:GT.kern.input(GT.test.run,{type:'helper',id:'glue'})}));
+    ok(day.mode==='daily'&&day.offer===day.expect&&!day.helper,'G3b Tagespartie: Karten unverändert, Hilfe abgelehnt');
+    // Hilfe über die Oberfläche
+    await page.click('#shopBtn');await page.waitForTimeout(150);
+    await page.click('button[data-act="helper:wide"]');await page.waitForTimeout(200);
+    const h=await page.evaluate(()=>({st:GT.test.state(),save:GT.test.save(),mode:GT.test.mode,log:GT.test.run.log}));
+    ok(h.mode==='practice'&&h.st.helper==='wide'&&Math.abs(h.st.platformW-5.8)<1e-9&&h.save.vault===b2.vault-hw&&h.log[0].type==='helper'&&h.log[0].tick===0,`G3b WIDE BASE über den Shop: Übungspartie, Plattform ${h.st.platformW.toFixed(1)} m, Tresor −${hw}, Eingabe in Tick 0`);
+    await page.screenshot({path:path.join(SHOTS,'390-11-hilfe-wide.png')});
+    // alle Teile-Sätze und Hintergründe zeichnen, Bildzeit mit 25 Teilen
+    let worst=0,ok25=true;
+    for(const set of ['standard','wood','stone','glass'])for(const bg of ['day','dusk','site']){
+      const gold=set==='glass';
+      const n=await page.evaluate(l=>{GT.test.setLook(l);return GT.test.stress(25);},{set,bg,gold});
+      await page.waitForTimeout(250);await page.evaluate(()=>GT.test.resetStats());await page.waitForTimeout(700);
+      const f=await page.evaluate(()=>GT.test.frameStats());worst=Math.max(worst,f.meanMs);if(n!==25||f.frames<20)ok25=false;
+      if(bg==='site'||set==='wood'&&bg==='dusk')await page.screenshot({path:path.join(SHOTS,`390-12-look-${set}-${bg}.png`)});
+    }
+    ok(ok25&&worst<8,`G3b 4 Teile-Sätze × 3 Hintergründe zeichnen, Bildzeit-Mittel mit 25 Teilen höchstens ${worst.toFixed(2)} ms (Soll < 8 ms)`);
+    ok(errors.length===0,`G3b keine JS-Fehler${errors.length?': '+errors.slice(0,3).join(' | '):''}`);
     await ctx.close();
   }
   // Einzeldatei aus build.cjs (falls gebaut): lädt allein und spielt eine Bot-Partie

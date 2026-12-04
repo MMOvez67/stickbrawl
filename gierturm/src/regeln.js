@@ -62,6 +62,20 @@ const R={
 
   bot:{maxPieces:25, sloppySpread:1.5},
 
+  // Shop (B3b). Bezahlt aus dem Tresor, kein echtes Geld. Preise aus Messung, siehe PATCHNOTES.md 0.2.0.
+  // Hilfen: nur im Üben, höchstens eine pro Partie, vor dem Start gewählt, Preis pro Benutzung.
+  helpers:{
+    glue:  {name:'GLUE',  text:'The next piece that lands on another piece is welded to it.', uses:1, price:4000},
+    reroll:{name:'REROLL',text:'Once per run: draw new cards for this turn.', price:4000},
+    wide:  {name:'WIDE BASE', text:'Platform 0.6 m wider.', extra:0.6, price:4000},
+  },
+  // Aussehen: in allen Modi, ändert nur die Zeichnung. Preis 0 = von Anfang an da.
+  looks:{
+    sets:[{id:'standard',name:'STANDARD',price:0},{id:'wood',name:'WOOD',price:12000},{id:'stone',name:'STONE',price:16000},{id:'glass',name:'GLASS',price:24000}],
+    backgrounds:[{id:'day',name:'DAY',price:0},{id:'dusk',name:'DUSK',price:12000},{id:'site',name:'BUILDING SITE',price:16000}],
+    gold:{name:'GOLD PLATFORM',price:40000},
+  },
+
   share:{brick:'🧱', bank:'💰', bust:'💥', tagline:'One tower a day. How greedy are you?'},
 };
 if(typeof module!=='undefined'&&module.exports)module.exports=R;

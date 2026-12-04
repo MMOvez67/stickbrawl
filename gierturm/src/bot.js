@@ -25,6 +25,8 @@ const BOTS={
 // nächste Eingabe des Bots oder null (dann muss ein Tick laufen)
 const decide=(run,name)=>{
   const b=BOTS[name];
+  // Neu würfeln (Hilfe): sobald Karte A nicht sicher ist
+  if(run.state==='offer'&&run.helper==='reroll'&&!run.rerolled&&K.PIECE[run.offer[0]].tier!=='safe')return{type:'reroll'};
   if(run.state==='offer')return{type:'pick',i:b.pick(run)};
   if(run.state==='aim')return{type:'drop',...b.drop(run)};
   return null;
@@ -41,7 +43,7 @@ const play=(run,name,{maxPieces=R.bot.maxPieces,maxInputs=Infinity}={})=>{
   }
   return run;
 };
-const playSeed=(name,seed,opts)=>play(K.createRun(seed),name,opts);
+const playSeed=(name,seed,opts={})=>{const run=K.createRun(seed);if(opts.helper&&!K.input(run,{type:'helper',id:opts.helper}))throw new Error('Hilfe abgelehnt');return play(run,name,opts);};
 
 const B={names:Object.keys(BOTS),flattest,decide,play,playSeed};
 if(NODE)module.exports=B;else(root.GT=root.GT||{}).bot=B;

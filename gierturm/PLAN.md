@@ -251,11 +251,11 @@ Vor jedem „fertig“:
 - **Gate G3.**
 
 ### B3b – Shop (vor B4, Mashls Wahl)
-- B3b-1 Kern: Eingabe `helper` (Glue, Reroll, Wide base) mit Prüfungen (nur Tick 0 bzw. Reroll nur im Angebot, einmal; abgelehnt im Tagesmodus). `regeln.js`: Hilfen, Preise, Teile-Sätze.
-- B3b-2 `balance.cjs`: Messung M (Median-Bank nach Zug 8, *sorgfaeltig*) und Wirkung jeder Hilfe auf den Median der Züge (200 Seeds). Preise danach setzen, Eintrag in `PATCHNOTES.md`.
-- B3b-3 Shop-Feld: Kaufen, Auswählen, Tresor sinkt um genau den Preis; zu teuer = Knopf aus mit fehlendem Betrag.
-- B3b-4 Aussehen: Teile-Sätze und Hintergründe in `ansicht.js` (nur Zeichnung).
-- B3b-5 Tests in `kern.test.cjs` und `seite.test.cjs`.
+- B3b-1 ✅ Kern: Eingabe `helper` (Glue, Reroll, Wide base) mit Prüfungen (nur Tick 0 bzw. Reroll nur im Angebot, einmal; abgelehnt im Tagesmodus). `regeln.js`: Hilfen, Preise, Teile-Sätze.
+- B3b-2 ✅ `balance.cjs`: Messung M (Median-Bank nach Zug 8, *sorgfaeltig*) und Wirkung jeder Hilfe auf den Median der Züge (200 Seeds). Preise danach setzen, Eintrag in `PATCHNOTES.md`.
+- B3b-3 ✅ Shop-Feld: Kaufen, Auswählen, Tresor sinkt um genau den Preis; zu teuer = Knopf aus mit fehlendem Betrag.
+- B3b-4 ✅ Aussehen: Teile-Sätze und Hintergründe in `ansicht.js` (nur Zeichnung).
+- B3b-5 ✅ Tests in `kern.test.cjs` und `seite.test.cjs`.
 - **Gate G3b.**
 
 ### B4 – Feinschliff und Paket (erst nach Abnahme 1)

@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Zahlen nur aus Testausgaben.
 
+## 04.12.2026 – B3b fertig (Gate G3b grün)
+**Erledigt:** B3b-1 bis B3b-5.
+- Kern: Eingaben `{type:'helper',id}` (nur Tick 0, nur Üben, eine pro Partie) und `{type:'reroll'}` (einmal, nur mit REROLL). GLUE = Schweißgelenk zum höchsten berührten Teil darunter; WIDE BASE tauscht die Plattform-Form; `createRun(seed,{daily:true})` lehnt Hilfen ab. Hash enthält Hilfe und Schweißstellen.
+- Shop-Feld (Knopf SHOP im Angebot vor dem ersten Zug und im Ergebnis): Teile-Sätze STANDARD/WOOD/STONE/GLASS, Hintergründe DAY/DUSK/BUILDING SITE, GOLD PLATFORM; Hilfen starten eine Übungspartie. Zu teuer = Knopf aus mit „need … more“. Clip übernimmt das Aussehen.
+- Preise aus Messung (PATCHNOTES 0.2.0): M = 3.932,5; Hilfen 4.000, Aussehen 12.000–40.000.
+
+**Gate G3b:** `kern.test.cjs`: Wiederholung mit je 30 Bot-Partien pro Hilfe gleich (hash, result); Hilfen im Tagesmodus abgelehnt, Tageskarten gleich; nur Tick 0, eine pro Partie, REROLL einmal, WIDE 5,8 m, GLUE 1 Schweißstelle. `seite.test.cjs`: Kauf über Tresor abgelehnt, WOOD −12.000, DUSK über den Knopf −12.000, Besitz übersteht Neuladen, WIDE über den Shop −4.000 mit Eingabe in Tick 0; 4 Sätze × 3 Hintergründe ohne Fehler, Bildzeit 25 Teile höchstens 0,39 ms. `balance.cjs 200`: Wirkung der Hilfen auf den Median der Züge sorgfaeltig 17 → 17 (+0 %), gierig 7 → 7, schlampig 2 → 2.
+**Befund:** Die Bots zielen immer auf die Turmmitte; ihre Busts kommen von verrückten Teilen ab Zug 15. Dagegen helfen die Hilfen messbar nicht (Versuch: Kleber für alle Teile 17 → 15, WIDE +2 m ohne Wirkung). Ob sie Menschen beim Fummeln helfen, zeigt erst Abnahme 2.
+
+**Nächster Schritt:** B4.
+
 ## 04.12.2026 – B3 fertig (Gate G3 grün)
 **Erledigt:** B3-1 bis B3-5.
 - Start ohne Parameter = Tagespartie (`DAILY #n` in der Kopfzeile, antippen wechselt zu PRACTICE); `?p=<Seed>` öffnet eine Übungspartie. Tresor zählt in beiden Modi, Bot-Partien nie.

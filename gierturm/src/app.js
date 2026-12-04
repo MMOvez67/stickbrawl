@@ -8,16 +8,24 @@ const cv=$('gc'),ctx=cv.getContext('2d');
 const TICK=1/R.world.hz,SLOW=0.35,SLOW_SECS=1.5;
 
 let run=null,view=null,ui=null,acc=0,lastT=0,slow=0,resTimer=0,bot=null,impact=0;
-let mode='practice',day=0,savedHash=null,restoredHash=null,clipBusy=false;
+let mode='practice',day=0,savedHash=null,restoredHash=null,clipBusy=false,shopOpen=false;
 // Uhr: Tests können sie über window.GT_NOW stellen (G3: nächster Tag, Serie)
 const now=()=>typeof root.GT_NOW==='function'?root.GT_NOW():Date.now();
 
 // ── Speicherstand (PLAN B2b-1): Tresor, Bestwert, Partien ─────────────────
 const SAVE_KEY='greedTower.v1';
 // B3-1: dazu Partien mit Bust, Serie, letzter Tag; daily = laufende oder beendete Tagespartie {day, log, tick, done, endTick}
-const save={vault:0,best:0,runs:0,busts:0,streak:0,lastDay:0,daily:null};
+const save={vault:0,best:0,runs:0,busts:0,streak:0,lastDay:0,daily:null,
+  owned:{sets:['standard'],bgs:['day'],gold:false},look:{set:'standard',bg:'day',gold:false}};   // B3b: Shop
+const LK=R.looks,setIds=LK.sets.map(x=>x.id),bgIds=LK.backgrounds.map(x=>x.id);
 const validDaily=d=>d&&Number.isInteger(d.day)&&Array.isArray(d.log)&&Number.isInteger(d.tick)&&d.log.every(e=>e&&Number.isInteger(e.tick)&&typeof e.type==='string');
-try{const d=JSON.parse(root.localStorage.getItem(SAVE_KEY)||'{}');for(const k of Object.keys(save))if(k!=='daily'&&Number.isFinite(d[k])&&d[k]>=0)save[k]=Math.floor(d[k]);if(validDaily(d.daily))save.daily=d.daily;}catch(e){}
+try{const d=JSON.parse(root.localStorage.getItem(SAVE_KEY)||'{}');for(const k of Object.keys(save))if(k!=='daily'&&Number.isFinite(d[k])&&d[k]>=0)save[k]=Math.floor(d[k]);if(validDaily(d.daily))save.daily=d.daily;
+  const o=d.owned||{},l=d.look||{};
+  if(Array.isArray(o.sets))save.owned.sets=[...new Set(['standard',...o.sets.filter(x=>setIds.includes(x))])];
+  if(Array.isArray(o.bgs))save.owned.bgs=[...new Set(['day',...o.bgs.filter(x=>bgIds.includes(x))])];
+  save.owned.gold=o.gold===true;
+  if(save.owned.sets.includes(l.set))save.look.set=l.set;if(save.owned.bgs.includes(l.bg))save.look.bg=l.bg;save.look.gold=save.owned.gold&&l.gold===true;
+}catch(e){}
 const persist=()=>{try{root.localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}};
 let shownVault=save.vault,vaultFrom=save.vault,vaultT=1;
 const showStats=()=>{$('vault').textContent=K.fmt(shownVault);$('best').textContent=save.best>0?K.fmt(save.best):'—';};
@@ -29,7 +37,7 @@ const clampX=x=>Math.max(R.world.aimMin,Math.min(R.world.aimMax,x));
 function setRun(r,m){
   run=r;mode=m;
   view=A.createView();
-  ui={aimX:K.topCenter(run),aimRot:run.current?B.flattest(run.current):0,wobble:0,banner:null,peak:K.towerTop(run),shownPot:null,best:save.best};
+  ui={aimX:K.topCenter(run),aimRot:run.current?B.flattest(run.current):0,wobble:0,banner:null,peak:K.towerTop(run),shownPot:null,best:save.best,look:save.look};shopOpen=false;
   acc=0;slow=0;resTimer=0;impact=0;
   run.world.on('post-solve',(c,imp)=>{const n=imp.normalImpulses;for(let i=0;i<n.length;i++)if(n[i]>impact)impact=n[i];});
   $('mode').textContent=mode==='daily'?`DAILY #${day}`:'PRACTICE';
@@ -45,11 +53,11 @@ function startDaily(){
   day=K.dayNumber(now());const seed=K.dailySeed(day),d=save.daily;
   if(d&&d.day===day&&d.log.length){
     let r;
-    try{r=K.replay(seed,d.log,d.done&&d.endTick!=null?d.endTick:d.tick);}catch(e){r=null;}
+    try{r=K.replay(seed,d.log,d.done&&d.endTick!=null?d.endTick:d.tick,{daily:true});}catch(e){r=null;}
     if(r){restoredHash=K.hash(r);setRun(r,'daily');if(r.state==='bust'||r.state==='banked'){resTimer=0;render();}return;}
   }
   save.daily={day,log:[],tick:0,done:false,endTick:null};persist();
-  restoredHash=null;setRun(K.createRun(seed),'daily');
+  restoredHash=null;setRun(K.createRun(seed,{daily:true}),'daily');
 }
 const dailyDone=()=>!!(save.daily&&save.daily.day===K.dayNumber(now())&&save.daily.done);
 function saveDaily(){
@@ -84,7 +92,7 @@ function makeClip(){
   if(clipBusy||!CL.supported())return Promise.resolve(null);
   T.unlock();clipBusy=true;const b=$('clip');b.disabled=true;b.textContent='RECORDING…';$('clipDl').hidden=true;
   const r=run,lab=label();
-  return CL.record({seed:r.seed,log:r.log,endTick:r.endTick,sub:mode==='daily'?`Daily #${day} · stack or bank`:'Practice · stack or bank'}).then(out=>{
+  return CL.record({seed:r.seed,log:r.log,endTick:r.endTick,look:{...save.look},sub:mode==='daily'?`Daily #${day} · stack or bank`:'Practice · stack or bank'}).then(out=>{
     clipBusy=false;b.disabled=false;b.textContent='SAVE CLIP 9:16';
     if(!out.blob||run!==r)return null;
     const a=$('clipDl');if(a.href&&a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);
@@ -93,6 +101,56 @@ function makeClip(){
   });
 }
 $('clip').onclick=()=>{makeClip();};
+
+// ── Shop (B3b): Tresor kauft Aussehen (für immer) und Hilfen (pro Partie, nur Üben) ──
+const priceOf=(kind,id)=>kind==='set'?LK.sets.find(x=>x.id===id).price:kind==='bg'?LK.backgrounds.find(x=>x.id===id).price:LK.gold.price;
+const owns=(kind,id)=>kind==='set'?save.owned.sets.includes(id):kind==='bg'?save.owned.bgs.includes(id):save.owned.gold;
+const pay=n=>{if(!(n>=0)||save.vault<n)return false;save.vault-=n;shownVault=save.vault;vaultT=1;showStats();return true;};
+function selectLook(kind,id){
+  if(!owns(kind,id))return false;
+  if(kind==='set')save.look.set=id;else if(kind==='bg')save.look.bg=id;else save.look.gold=!save.look.gold;
+  persist();renderShop();return true;
+}
+function buyLook(kind,id){
+  if(owns(kind,id))return selectLook(kind,id);
+  if(!pay(priceOf(kind,id)))return false;
+  if(kind==='set')save.owned.sets.push(id);else if(kind==='bg')save.owned.bgs.push(id);else save.owned.gold=true;
+  T.bank();persist();selectLook(kind,id);
+  if(kind==='gold'&&!save.look.gold)selectLook('gold');
+  return true;
+}
+// Hilfe: neue Übungspartie, die Hilfe ist die erste Eingabe in Tick 0
+function startWithHelper(id){
+  const h=R.helpers[id];if(!h||bot)return false;
+  if(save.vault<h.price)return false;
+  pay(h.price);persist();
+  newRun();
+  if(!K.input(run,{type:'helper',id})){save.vault+=h.price;persist();showStats();return false;}
+  T.card();render();return true;
+}
+const shopRow=(label,sub,btn,act,dis,cls='')=>`<div class="shoprow"><div><b>${label}</b>${sub?`<span>${sub}</span>`:''}</div><button class="${cls}" data-act="${act}"${dis?' disabled':''}>${btn}</button></div>`;
+function lookRow(kind,x){
+  const own=owns(kind,x.id),inUse=kind==='set'?save.look.set===x.id:kind==='bg'?save.look.bg===x.id:save.look.gold;
+  if(own)return shopRow(x.name,'',kind==='gold'?(inUse?'ON':'OFF'):(inUse?'IN USE':'USE'),`look:${kind}:${x.id}`,kind!=='gold'&&inUse,inUse?'on':'');
+  const miss=x.price-save.vault;
+  return shopRow(x.name,miss>0?`need ${K.fmt(miss)} more`:'',`BUY ${K.fmt(x.price)}`,`buy:${kind}:${x.id}`,miss>0,'gold');
+}
+function renderShop(){
+  if(!shopOpen)return;
+  $('shopVault').textContent=K.fmt(save.vault);
+  $('shopLooks').innerHTML='<h3>Pieces</h3>'+LK.sets.map(x=>lookRow('set',x)).join('')+'<h3>Background</h3>'+LK.backgrounds.map(x=>lookRow('bg',x)).join('')+'<h3>Platform</h3>'+lookRow('gold',{id:'gold',...LK.gold});
+  $('shopHelpers').innerHTML='<h3>Helpers · practice only · one per run</h3>'+Object.entries(R.helpers).map(([id,h])=>{
+    const miss=h.price-save.vault;return shopRow(h.name,miss>0?`${h.text} Need ${K.fmt(miss)} more.`:h.text,`PLAY WITH IT ${K.fmt(h.price)}`,`helper:${id}`,miss>0||!!bot,'gold');}).join('');
+}
+function openShop(){shopOpen=true;renderShop();show('p-shop');}
+$('shopBtn').onclick=()=>{T.unlock();openShop();};$('shopBtn2').onclick=()=>{T.unlock();openShop();};
+$('shopBack').onclick=()=>{shopOpen=false;render();};
+$('p-shop').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b||b.disabled)return;T.unlock();
+  const [a,k,id]=b.dataset.act.split(':');
+  if(a==='look')selectLook(k,id);else if(a==='buy')buyLook(k,id);else if(a==='helper')startWithHelper(k);
+});
+$('reroll').onclick=human(()=>{if(K.input(run,{type:'reroll'})){T.card();render();}});
 const setMuteIcon=()=>{$('mute').innerHTML=T.muted?A.ICON.soundOff:A.ICON.soundOn;};
 $('mute').onclick=()=>{T.setMuted(!T.muted);setMuteIcon();};
 setMuteIcon();$('left').innerHTML=A.ICON.left;$('right').innerHTML=A.ICON.right;$('rot').innerHTML=A.ICON.rotate+'<span>ROTATE</span>';
@@ -119,14 +177,18 @@ function cardHTML(id){
   const p=K.PIECE[id];
   return `<span class="band">${R.tiers[p.tier]}</span>${A.svgIcon(id)}<span class="nm">${p.name}</span><span class="fx">×${p.factor.toFixed(2)}</span><span class="to">pot becomes ${K.fmt(K.grow(run.pot,id))}</span>`;
 }
-function show(panel){for(const p of ['p-offer','p-aim','p-fall','p-res'])$(p).hidden=p!==panel;}
+function show(panel){for(const p of ['p-offer','p-aim','p-fall','p-res','p-shop'])$(p).hidden=p!==panel;}
 function render(){
   const s=run.state;
+  if(shopOpen){renderShop();show('p-shop');return;}
   if(s==='offer'){
     show('p-offer');
     run.offer.forEach((id,i)=>{const b=$('card'+i);b.className='card '+K.PIECE[id].tier;b.innerHTML=cardHTML(id);b.dataset.piece=id;});
     const b=$('bank'),hot=run.turn>1&&save.best>0&&run.pot>save.best;b.disabled=run.turn<=1;b.classList.toggle('hot',hot);
     b.textContent=run.turn<=1?'BANK (after the first piece)':(hot?'NEW BEST – BANK ':'BANK ')+K.fmt(run.pot);
+    $('shopBtn').hidden=!(run.turn===1&&!run.helper);
+    $('reroll').hidden=!(run.helper==='reroll'&&!run.rerolled);
+    const hl=$('helperTag');hl.hidden=!run.helper;if(run.helper)hl.textContent='HELPER: '+R.helpers[run.helper].name+(run.helper==='glue'&&run.welds?' · USED':'');
   }else if(s==='aim')show('p-aim');
   else if(s==='fall'){$('fallMsg').textContent='Falling…';$('fallHint').hidden=false;show('p-fall');}
   else if(resTimer<=0)showResult();
@@ -229,7 +291,10 @@ root.GT.test={
     }
     return{bust:run.state==='bust',save:{...save}};
   },
-  state(){return{state:run.state,settled:run.settled,pot:run.pot,turn:run.turn,result:K.result(run),panel:['p-offer','p-aim','p-fall','p-res'].find(p=>!$(p).hidden)};},
+  state(){return{state:run.state,settled:run.settled,pot:run.pot,turn:run.turn,helper:run.helper,platformW:run.platformW,result:K.result(run),panel:['p-offer','p-aim','p-fall','p-res','p-shop'].find(p=>!$(p).hidden)};},
+  buyLook,selectLook,startWithHelper,openShop,
+  addVault(n){save.vault+=n;shownVault=save.vault;persist();showStats();renderShop();},
+  setLook(l){Object.assign(save.look,l);},
   // Turm aus n Ziegeln direkt im Kern bauen (für die Bildzeit-Messung)
   stress(n,seed=1){
     newRun(seed);
