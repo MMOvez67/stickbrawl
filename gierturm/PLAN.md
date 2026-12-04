@@ -73,6 +73,8 @@ Maße in Metern. Dichte 1, Reibung 0,7, Rückprall 0,05, wenn nichts anderes ste
 | egg | verrückt | Achteck-Ellipse 1,0 × 1,4 | 2,2 |
 | ball | verrückt | Kreis, Radius 0,7 | 2,5 |
 
+L und T bestehen aus nicht überlappenden Kästen (gleicher Umriss), sonst zählt planck die Masse doppelt (Patch 0.1.0).
+
 ### Angebote (aus dem Seed, für alle gleich)
 Zwei verschiedene Teile pro Zug, gezogen mit dem Seed-Zufall aus diesen Stufen:
 
@@ -82,6 +84,8 @@ Zwei verschiedene Teile pro Zug, gezogen mit dem Seed-Zufall aus diesen Stufen:
 | 4–8 | sicher | riskant (70 %) oder verrückt (30 %) |
 | 9–14 | riskant | verrückt |
 | ab 15 | verrückt | verrückt |
+
+> **Stand nach Patch 0.1.1 (B1):** Die Tabelle wurde für die Balance-Ziele verschoben (1–4 sicher/sicher, 5–9 sicher/riskant, 10–14 sicher/Mischung, 15–19 riskant/verrückt, ab 20 verrückt/verrückt). Maßgeblich ist `src/regeln.js`, Begründung in `PATCHNOTES.md`.
 
 Die Angebote hängen nur von Seed und Zugnummer ab, nicht davon, was der Spieler vorher gewählt hat. Deshalb sehen alle am selben Tag dieselben Karten.
 
@@ -138,6 +142,7 @@ gierturm/
   src/clip.js           Aufnahme 9:16
   src/app.js            Oberfläche, Eingaben, Speicherstand, Täglich/Üben, Teilen
   tests/physik.test.cjs Gate G0 (vorhanden)
+  tests/physik-chromium.test.cjs Gate G0 in Chromium, lädt auch Kern und Bot im Browser
   tests/kern.test.cjs   Gate G1, nur Node
   tests/balance.cjs     Gate G1, druckt den Balance-Bericht und prüft die Zielbereiche
   tests/seite.test.cjs  Gates G2–G4, Playwright + Chromium
@@ -162,7 +167,7 @@ Test-Schnittstelle der Seite: `window.GT.test = { run, playBot(name, seed, tempo
 ## 5. Selbstkontrolle in jedem Batch
 
 Vor jedem „fertig“:
-1. `node gierturm/tests/physik.test.cjs`, `node gierturm/tests/kern.test.cjs`, `node gierturm/tests/balance.cjs` (soweit vorhanden) grün.
+1. `node gierturm/tests/physik.test.cjs`, `node gierturm/tests/kern.test.cjs`, `node gierturm/tests/balance.cjs`, `NODE_PATH=$(npm root -g) node gierturm/tests/physik-chromium.test.cjs` grün.
 2. Ab B2: `NODE_PATH=$(npm root -g) node gierturm/tests/seite.test.cjs` grün. Der Test speichert Bildschirmfotos in 390 × 844 und 1280 × 800 nach `gierturm/tests/shots/` (in `.gitignore`).
 3. **Bildschirmfotos selbst ansehen** und diese Liste abhaken: Text lesbar und nicht abgeschnitten; nichts überlappt; Teile haben sichtbare Kontur; Pot und Karten verdecken die Turmspitze nicht; kein waagerechtes Scrollen bei 390 px; heller Hintergrund.
 4. `node tests/smoke.cjs` und `node tests/einschuss.cjs` (die anderen Spiele) weiter grün.
@@ -173,19 +178,19 @@ Vor jedem „fertig“:
 
 ### B0 – Fundament (klein, zum Teil erledigt)
 - B0-1 ✅ planck 1.5.1 und Lizenz in `vendor/`, `tests/physik.test.cjs` (dieser Commit).
-- B0-2 `STAND.md`, `OFFEN.md`, `PARKPLATZ.md`, `PATCHNOTES.md` anlegen; `tests/shots/` und `gierturm/dist/` in `.gitignore`.
-- B0-3 Derselbe Wiederholbarkeits-Test einmal in Chromium (Playwright lädt `vendor/planck.min.js` und führt die Stapelfunktion zweimal aus).
-- B0-4 Absatz „Gierturm“ in der Repo-`CLAUDE.md` (Ordner, Testbefehle, Regel „Zahlen nur in regeln.js“).
+- B0-2 ✅ `STAND.md`, `OFFEN.md`, `PARKPLATZ.md`, `PATCHNOTES.md` anlegen; `tests/shots/` und `gierturm/dist/` in `.gitignore`.
+- B0-3 ✅ Derselbe Wiederholbarkeits-Test einmal in Chromium (Playwright lädt `vendor/planck.min.js` und führt die Stapelfunktion zweimal aus): `tests/physik-chromium.test.cjs`.
+- B0-4 ✅ Absatz „Gierturm“ in der Repo-`CLAUDE.md` (Ordner, Testbefehle, Regel „Zahlen nur in regeln.js“).
 - **Gate G0.** B0 darf zusammen mit B1 in einer Sitzung laufen.
 
 ### B1 – Kern ohne Bildschirm
-- B1-1 `regeln.js` mit allen Werten aus Abschnitt 2.
-- B1-2 Formen bauen: Kästen, zusammengesetzte Teile (L, T), Vielecke (Dreieck, Trapez, Achteck), Kreis. Schwerpunkt so legen, dass die Zielposition die Mitte der Umrandung ist.
-- B1-3 Angebote aus Seed und Zugnummer.
-- B1-4 Partie als Zustandsautomat: `createRun`, `step`, `input`, Ruhe, Bust, Pot, Bank.
-- B1-5 Protokoll, `replay`, `hash`, `result`, `shareText`.
-- B1-6 `bot.js`: *sorgfaeltig* (wählt Karte A, legt das Teil mittig über die Mitte der obersten tragenden Fläche, flachste Drehung), *gierig* (wählt den höheren Faktor, legt wie sorgfaeltig), *schlampig* (Zufallskarte, x zufällig ±1,5 m um die Turmmitte). Bots banken nie; sie spielen bis Bust oder Zug 25.
-- B1-7 `balance.cjs`: je Bot 200 Seeds, Bericht mit Median und Verteilung der erreichten Züge sowie Bust-Quote pro Teil; Einstellen der Regelwerte, bis die Zielbereiche passen.
+- B1-1 ✅ `regeln.js` mit allen Werten aus Abschnitt 2.
+- B1-2 ✅ Formen bauen: Kästen, zusammengesetzte Teile (L, T), Vielecke (Dreieck, Trapez, Achteck), Kreis. Schwerpunkt so legen, dass die Zielposition die Mitte der Umrandung ist.
+- B1-3 ✅ Angebote aus Seed und Zugnummer.
+- B1-4 ✅ Partie als Zustandsautomat: `createRun`, `step`, `input`, Ruhe, Bust, Pot, Bank.
+- B1-5 ✅ Protokoll, `replay`, `hash`, `result`, `shareText`.
+- B1-6 ✅ `bot.js`: *sorgfaeltig* (wählt Karte A, legt das Teil mittig über die Mitte der obersten tragenden Fläche, flachste Drehung), *gierig* (wählt den höheren Faktor, legt wie sorgfaeltig), *schlampig* (Zufallskarte, x zufällig ±1,5 m um die Turmmitte). Bots banken nie; sie spielen bis Bust oder Zug 25.
+- B1-7 ✅ `balance.cjs`: je Bot 200 Seeds, Bericht mit Median und Verteilung der erreichten Züge sowie Bust-Quote pro Teil; Einstellen der Regelwerte, bis die Zielbereiche passen.
 - **Gate G1.**
 
 ### B2 – Spielbar
