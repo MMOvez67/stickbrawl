@@ -8,6 +8,14 @@ const cv=$('gc'),ctx=cv.getContext('2d');
 const TICK=1/R.world.hz,SLOW=0.35,SLOW_SECS=1.5;
 
 let run=null,view=null,ui=null,acc=0,lastT=0,slow=0,resTimer=0,bot=null,impact=0;
+
+// ── Speicherstand (PLAN B2b-1): Tresor, Bestwert, Partien ─────────────────
+const SAVE_KEY='greedTower.v1';
+const save={vault:0,best:0,runs:0};
+try{const d=JSON.parse(root.localStorage.getItem(SAVE_KEY)||'{}');for(const k of Object.keys(save))if(Number.isFinite(d[k])&&d[k]>=0)save[k]=Math.floor(d[k]);}catch(e){}
+const persist=()=>{try{root.localStorage.setItem(SAVE_KEY,JSON.stringify(save));}catch(e){}};
+let shownVault=save.vault,vaultFrom=save.vault,vaultT=1;
+const showStats=()=>{$('vault').textContent=K.fmt(shownVault);$('best').textContent=save.best>0?K.fmt(save.best):'—';};
 const stats={frames:0,sum:0,max:0};
 
 const randomSeed=()=>{try{return root.crypto.getRandomValues(new Uint32Array(1))[0];}catch(e){return(Date.now()*2654435761)>>>0;}};
@@ -16,7 +24,7 @@ const clampX=x=>Math.max(R.world.aimMin,Math.min(R.world.aimMax,x));
 function newRun(seed){
   run=K.createRun(seed==null?randomSeed():seed);
   view=A.createView();
-  ui={aimX:0,aimRot:0,wobble:0,banner:null,peak:0,shownPot:null};
+  ui={aimX:0,aimRot:0,wobble:0,banner:null,peak:0,shownPot:null,best:save.best};
   acc=0;slow=0;resTimer=0;impact=0;
   run.world.on('post-solve',(c,imp)=>{const n=imp.normalImpulses;for(let i=0;i<n.length;i++)if(n[i]>impact)impact=n[i];});
   $('mode').textContent='PRACTICE';
@@ -35,7 +43,9 @@ $('card0').onclick=human(()=>pick(0));$('card1').onclick=human(()=>pick(1));
 $('bank').onclick=human(bank);$('drop').onclick=human(drop);$('rot').onclick=human(rotate);
 $('left').onclick=human(()=>nudge(-0.1));$('right').onclick=human(()=>nudge(0.1));
 $('newRun').onclick=()=>{T.unlock();bot=null;newRun();};
-$('mute').onclick=()=>{T.setMuted(!T.muted);$('mute').textContent=T.muted?'🔇':'🔊';};
+const setMuteIcon=()=>{$('mute').innerHTML=T.muted?A.ICON.soundOff:A.ICON.soundOn;};
+$('mute').onclick=()=>{T.setMuted(!T.muted);setMuteIcon();};
+setMuteIcon();$('left').innerHTML=A.ICON.left;$('right').innerHTML=A.ICON.right;$('rot').innerHTML=A.ICON.rotate+'<span>ROTATE</span>';
 
 let dragging=false;
 const aimFromPointer=e=>{const r=cv.getBoundingClientRect();ui.aimX=clampX(A.toWorldX(view,(e.clientX-r.left)/r.width*A.W));};
@@ -57,7 +67,7 @@ root.addEventListener('keydown',e=>{
 // ── Oberfläche ─────────────────────────────────────────────────────────────
 function cardHTML(id){
   const p=K.PIECE[id];
-  return `${A.svgIcon(id)}<span class="nm">${p.name}</span><span class="tier">${R.tiers[p.tier]}</span><span class="fx">×${p.factor.toFixed(2)}</span><span class="to">Pot → ${K.fmt(K.grow(run.pot,id))}</span>`;
+  return `<span class="band">${R.tiers[p.tier]}</span>${A.svgIcon(id)}<span class="nm">${p.name}</span><span class="fx">×${p.factor.toFixed(2)}</span><span class="to">pot becomes ${K.fmt(K.grow(run.pot,id))}</span>`;
 }
 function show(panel){for(const p of ['p-offer','p-aim','p-fall','p-res'])$(p).hidden=p!==panel;}
 function render(){
@@ -65,7 +75,8 @@ function render(){
   if(s==='offer'){
     show('p-offer');
     run.offer.forEach((id,i)=>{const b=$('card'+i);b.className='card '+K.PIECE[id].tier;b.innerHTML=cardHTML(id);b.dataset.piece=id;});
-    const b=$('bank');b.disabled=run.turn<=1;b.textContent=run.turn<=1?'BANK (after the first piece)':'BANK '+K.fmt(run.pot);
+    const b=$('bank'),hot=run.turn>1&&save.best>0&&run.pot>save.best;b.disabled=run.turn<=1;b.classList.toggle('hot',hot);
+    b.textContent=run.turn<=1?'BANK (after the first piece)':(hot?'NEW BEST – BANK ':'BANK ')+K.fmt(run.pot);
   }else if(s==='aim')show('p-aim');
   else if(s==='fall'){$('fallMsg').textContent='Falling…';$('fallHint').hidden=false;show('p-fall');}
   else if(resTimer<=0)showResult();
@@ -77,10 +88,16 @@ function showResult(){
   $('resTitle').style.color=r.bust?'var(--crazy)':'var(--good)';
   $('resMsg').textContent=`${r.pieces} piece${r.pieces===1?'':'s'} stacked`;
   $('resMsg').dataset.pieces=r.pieces;$('resTitle').dataset.amount=r.bust?r.lost:r.banked;
+  $('resVault').textContent=r.bust?`Vault is safe: ${K.fmt(save.vault)}`:`Vault +${K.fmt(r.banked)} = ${K.fmt(save.vault)}`;
   show('p-res');
 }
 function onEnd(){
   const r=K.result(run);
+  if(!bot){
+    save.runs++;
+    if(!r.bust){vaultFrom=shownVault;save.vault+=r.banked;vaultT=0;if(r.banked>save.best)save.best=r.banked;}
+    persist();showStats();
+  }
   if(r.bust){slow=SLOW_SECS;resTimer=SLOW_SECS+0.3;ui.banner={big:'BUST',small:'lost '+K.fmt(r.lost),col:A.COL.crazy};T.bust();view.shake=1;}
   else{resTimer=0.6;ui.banner={big:'BANKED',small:K.fmt(r.banked),col:A.COL.good};A.confetti(view);T.bank();}
   render();
@@ -118,6 +135,7 @@ function frame(t){
   if(slow>0)slow-=dt;
   let n=0;while(acc>=TICK&&n<240){tick();acc-=TICK;n++;}
   if(resTimer>0){resTimer-=dt;if(resTimer<=0)render();}
+  if(vaultT<1){vaultT=Math.min(1,vaultT+dt/1.2);shownVault=Math.round(vaultFrom+(save.vault-vaultFrom)*(1-Math.pow(1-vaultT,3)));showStats();}
   A.update(view,run,ui,dt);A.draw(ctx,run,view,ui);
   const ms=performance.now()-t0;stats.frames++;stats.sum+=ms;stats.max=Math.max(stats.max,ms);
   requestAnimationFrame(frame);
@@ -128,6 +146,16 @@ root.GT.test={
   newRun,
   playBot(name,seed,{speed=6,delay=10,maxPieces=R.bot.maxPieces}={}){newRun(seed);bot={name,speed,delay,wait:delay,maxPieces};},
   get botActive(){return!!bot;},
+  save(){return{...save};},
+  // Partie mit den Entscheidungen des schlampig-Bots, aber als Mensch gezählt (für den Tresor-Test)
+  humanBust(seed){
+    bot=null;newRun(seed);let n=0;
+    while(run.state!=='bust'&&run.state!=='banked'&&n++<20000){
+      if(run.state==='offer'||run.state==='aim'){const ev=B.decide(run,'schlampig');if(ev&&ev.type==='pick')pick(ev.i);else if(ev&&ev.type==='drop'){ui.aimX=ev.x;ui.aimRot=ev.rot;drop();}else if(ev&&ev.type==='bank')bank();else tick();}
+      else tick();
+    }
+    return{bust:run.state==='bust',save:{...save}};
+  },
   state(){return{state:run.state,settled:run.settled,pot:run.pot,turn:run.turn,result:K.result(run),panel:['p-offer','p-aim','p-fall','p-res'].find(p=>!$(p).hidden)};},
   // Turm aus n Ziegeln direkt im Kern bauen (für die Bildzeit-Messung)
   stress(n,seed=1){
@@ -144,6 +172,7 @@ root.GT.test={
   frameStats(){return{frames:stats.frames,meanMs:stats.frames?stats.sum/stats.frames:0,maxMs:stats.max};},
 };
 
+showStats();
 newRun();
 requestAnimationFrame(frame);
 })(window);

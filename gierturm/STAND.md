@@ -2,6 +2,17 @@
 
 Neueste Einträge oben. Zahlen nur aus Testausgaben.
 
+## 04.12.2026 – B2b fertig (Gate G2b grün)
+**Erledigt:** B2b-1 bis B2b-5.
+- Tresor (`greedTower.v1`: vault, best, runs), VAULT und BEST in der Kopfzeile, Tresor zählt nach BANK hoch, Ergebnis-Feld zeigt „Vault +… = …“ bzw. „Vault is safe“. Bot-Partien zählen nicht.
+- BANK-Knopf pulsiert über dem Bestwert („NEW BEST – BANK …“), im Feld Marke NEW BEST.
+- Auftreffpunkt: gestrichelte Klammer und Pfeil auf der höchsten Stelle unter der Teilbreite; daneben MISS in Rot.
+- Stil nach §2b: Papier/Tinte/Signalgelb, Stufen Schiefer #56695f, Bernstein, Ziegel; Schrift Barlow Condensed 700/800 lokal (OFL, `LIZENZEN.md`, in der Einzeldatei als data-URI); eigene SVG-Ikonen; Karten mit Stufenband; Knöpfe mit Kante; Teile mit Muster je Stufe; Plattform mit Warnstreifen.
+
+**Gate G2b:** `seite.test.cjs` grün in 390 × 844 und 1280 × 800: Tresor nach BANK +1.796 (= Pot), nach Bust gleich, Neuladen behält Tresor und Bestwert; kein Emoji im sichtbaren Text; Schrift lokal geladen, keine fremden Anfragen; Kontrast Text/Grund min. 4,5:1 erfüllt (11 Paare). G2 weiter grün, Bildzeit 25 Teile Mittel 0,46 ms. `physik`, `kern`, `physik-chromium`, `einschuss`, `smoke` grün. Einzeldatei 401 KB.
+
+**Nächster Schritt:** B3 (Täglich, Teilen, Clip).
+
 ## 04.12.2026 – Abnahme 1 bestanden, Plan v1.1
 Mashl: Frage 1 „ja, auf jeden Fall“. BANK wird ignoriert (kein Tresor, nichts zu kaufen), Design wirkt zu standardmäßig. Folgen in PLAN §2b, neuer Batch **B2b** (Tresor, BANK-Hinweis, Auftreffpunkt, eigener Stil) vor B3. Handy-App im Parkplatz. Mashl wählt „Shop vor dem Upload“: neuer Batch **B3b** (PLAN §2b Shop, Gate G3b). Reihenfolge B2b, B3, B3b, B4.
 
