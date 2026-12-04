@@ -2,6 +2,18 @@
 
 Neueste Einträge oben. Zahlen nur aus Testausgaben.
 
+## 04.12.2026 – B4 fertig (Gate G4 grün)
+**Erledigt:** B4-1 bis B4-5.
+- B4-1: Rückmeldung aus Abnahme 1 war schon in B2b; Regelwerte seit B3b unverändert, daher kein neuer Balance-Bericht (Medianwerte wie B3b: 17 / 7 / 2 Züge).
+- B4-2 Saft: Staubwolke beim Aufprall (ab Impuls 4), Bildwackeln bei schweren Treffern, Pot zählt nach dem Aufsetzen hoch, Karten zeigen „pot becomes …“.
+- B4-3 Einführung beim ersten Start (drei Zeilen, Knopf LET'S STACK), Tasten gesperrt solange sie offen ist; `save.intro` merkt sie.
+- B4-4 Link zu One Bullet im Ergebnis-Feld (`R.ONE_BULLET_URL`); in `einschuss.html` versteckter Link zu Gierturm, erscheint, sobald `GREED_TOWER_URL` gesetzt ist.
+- B4-5 `build.cjs` schreibt zusätzlich `dist/greed-tower-itch.zip` (nur `index.html`, ohne neue Abhängigkeit); `--copy` legt HTML und Zip nach `/mnt/project-files/spiele/gierturm/`. Dazu `itch-seite.md` und drei itch-Bildschirmfotos (`b4/`).
+
+**Gate G4:** `seite.test.cjs` ALL OK: Einführung nur beim ersten Start; Link https://mmovez.itch.io/onebullet; Staub 6 Teilchen; Pot zählt 27 Bilder hoch bis 1150 = Pot; Zip enthält genau `index.html` = `dist/greed-tower.html`; Lizenztexte planck.js und Barlow Condensed in der Datei; G2–G3b weiter grün, keine JS-Fehler. `kern`, `physik`, `physik-chromium`, `einschuss`, `smoke` grün. Einzeldatei 429 KB, Zip 430 KB.
+
+**Nächster Schritt:** Abnahme 2 (Mashl lädt hoch, nennt die Adresse; danach `SHARE_URL` und `GREED_TOWER_URL` setzen).
+
 ## 04.12.2026 – B3b fertig (Gate G3b grün)
 **Erledigt:** B3b-1 bis B3b-5.
 - Kern: Eingaben `{type:'helper',id}` (nur Tick 0, nur Üben, eine pro Partie) und `{type:'reroll'}` (einmal, nur mit REROLL). GLUE = Schweißgelenk zum höchsten berührten Teil darunter; WIDE BASE tauscht die Plattform-Form; `createRun(seed,{daily:true})` lehnt Hilfen ab. Hash enthält Hilfe und Schweißstellen.

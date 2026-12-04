@@ -5,6 +5,7 @@
 const R={
   GAME_NAME:'GREED TOWER',
   SHARE_URL:'',                       // leer, bis Mashl die Adresse nennt
+  ONE_BULLET_URL:'https://mmovez.itch.io/onebullet',   // Link im Ergebnis-Feld (B4-4), live seit 04.12.2026
   EPOCH:Date.UTC(2026,11,1),          // Tag 1 = 01.12.2026 UTC (wie One Bullet)
   DAILY_PREFIX:'greed-tower-daily-',
 

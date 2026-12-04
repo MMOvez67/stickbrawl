@@ -2,6 +2,9 @@
 
 Jede Änderung an `src/regeln.js` steht hier. Neueste oben.
 
+## 0.2.1 – 04.12.2026 (B4)
+**Neu in regeln.js:** `ONE_BULLET_URL` (Link im Ergebnis-Feld). Keine Regelwerte geändert, Balance unverändert.
+
 ## 0.2.0 – 04.12.2026 (B3b, Shop)
 **Neu in regeln.js:** `helpers` (GLUE, REROLL, WIDE BASE) und `looks` (Teile-Sätze, Hintergründe, Goldplattform) mit Preisen.
 

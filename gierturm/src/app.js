@@ -15,7 +15,7 @@ const now=()=>typeof root.GT_NOW==='function'?root.GT_NOW():Date.now();
 // ── Speicherstand (PLAN B2b-1): Tresor, Bestwert, Partien ─────────────────
 const SAVE_KEY='greedTower.v1';
 // B3-1: dazu Partien mit Bust, Serie, letzter Tag; daily = laufende oder beendete Tagespartie {day, log, tick, done, endTick}
-const save={vault:0,best:0,runs:0,busts:0,streak:0,lastDay:0,daily:null,
+const save={vault:0,best:0,runs:0,busts:0,streak:0,lastDay:0,intro:0,daily:null,
   owned:{sets:['standard'],bgs:['day'],gold:false},look:{set:'standard',bg:'day',gold:false}};   // B3b: Shop
 const LK=R.looks,setIds=LK.sets.map(x=>x.id),bgIds=LK.backgrounds.map(x=>x.id);
 const validDaily=d=>d&&Number.isInteger(d.day)&&Array.isArray(d.log)&&Number.isInteger(d.tick)&&d.log.every(e=>e&&Number.isInteger(e.tick)&&typeof e.type==='string');
@@ -162,6 +162,7 @@ cv.addEventListener('pointermove',e=>{if(bot||run.state!=='aim')return;if(e.poin
 cv.addEventListener('pointerup',()=>{dragging=false;});cv.addEventListener('pointercancel',()=>{dragging=false;});
 
 root.addEventListener('keydown',e=>{
+  if(!$('intro').hidden)return;
   if(bot||e.repeat&&!['ArrowLeft','ArrowRight'].includes(e.key))return;
   const k=e.key;T.unlock();
   if(k==='ArrowLeft'){nudge(e.shiftKey?-0.5:-0.1);e.preventDefault();}
@@ -243,6 +244,7 @@ function tick(){
   ui.wobble=run.state==='fall'?w:ui.wobble*0.95;
   ui.peak=Math.max(ui.peak,K.towerTop(run));
   if(impact>2)T.impact(Math.min(1,impact/25));
+  if(impact>4&&run.state==='fall'&&run.pieces.length){const pc=run.pieces[run.pieces.length-1],p=pc.body.getPosition();A.puff(view,p.x,p.y-K.bbox(pc.id,pc.rot).h/2,Math.min(1,impact/40));}
   if(impact>40)view.shake=Math.min(1,view.shake+0.4);
   if(before!==run.state){
     if(run.state==='offer'&&before==='fall'){T.settle();saveDaily();}
@@ -258,6 +260,9 @@ function frame(t){
   let n=0;while(acc>=TICK&&n<240){tick();acc-=TICK;n++;}
   if(resTimer>0){resTimer-=dt;if(resTimer<=0)render();}
   if(vaultT<1){vaultT=Math.min(1,vaultT+dt/1.2);shownVault=Math.round(vaultFrom+(save.vault-vaultFrom)*(1-Math.pow(1-vaultT,3)));showStats();}
+  // Pot zählt hoch (B4-2)
+  if(ui.shownPot==null||ui.shownPot>run.pot)ui.shownPot=run.pot;
+  else if(ui.shownPot<run.pot)ui.shownPot=Math.min(run.pot,Math.ceil(ui.shownPot+Math.max(1,(run.pot-ui.shownPot)*Math.min(1,dt*7))));
   A.update(view,run,ui,dt);A.draw(ctx,run,view,ui);
   const ms=performance.now()-t0;stats.frames++;stats.sum+=ms;stats.max=Math.max(stats.max,ms);
   requestAnimationFrame(frame);
@@ -295,6 +300,8 @@ root.GT.test={
   buyLook,selectLook,startWithHelper,openShop,
   addVault(n){save.vault+=n;shownVault=save.vault;persist();showStats();renderShop();},
   setLook(l){Object.assign(save.look,l);},
+  dustCount(){return view.fx.filter(q=>q.dust).length;},shownPot(){return ui.shownPot;},
+  dismissIntro(){save.intro=1;persist();$('intro').hidden=true;},
   // Turm aus n Ziegeln direkt im Kern bauen (für die Bildzeit-Messung)
   stress(n,seed=1){
     newRun(seed);
@@ -311,6 +318,10 @@ root.GT.test={
 };
 
 showStats();
+// Einführung beim ersten Start (B4-3)
+if(!save.intro)$('intro').hidden=false;
+$('introGo').onclick=()=>{T.unlock();save.intro=1;persist();$('intro').hidden=true;};
+$('obLink').href=R.ONE_BULLET_URL;
 // Start: ?p=<Seed> öffnet eine Übungspartie mit diesen Karten, sonst die Tagespartie
 const pParam=(()=>{try{return new URLSearchParams(root.location.search).get('p');}catch(e){return null;}})();
 if(pParam&&/^\d{1,10}$/.test(pParam)&&+pParam<2**32)newRun(+pParam);else startDaily();

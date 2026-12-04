@@ -67,9 +67,14 @@ const update=(v,run,ui,dt)=>{
   }
   const k=Math.min(1,dt*3);
   v.zoom+=(zoomT-v.zoom)*k;v.bottom+=(bottomT-v.bottom)*k;
-  for(const p of v.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;p.r+=p.vr*dt;p.life-=dt;}
+  for(const p of v.fx){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g??900)*dt;p.r+=p.vr*dt;p.life-=dt;if(p.dust){p.vx*=1-Math.min(1,dt*4);p.size+=dt*14;}}
   v.fx=v.fx.filter(p=>p.life>0&&p.y<H+40);
   v.shake=Math.max(0,v.shake-dt*3);
+};
+// Staub beim Aufprall (B4-2): Weltpunkt, Stärke 0..1. Nur Zeichnung.
+const puff=(v,x,y,s)=>{
+  const px=sx(v,x),py=sy(v,y),n=4+Math.round(10*s);
+  for(let i=0;i<n;i++){const d=i%2?1:-1;v.fx.push({dust:true,x:px+d*Math.random()*30*(.5+s),y:py-Math.random()*4,vx:d*(40+Math.random()*140*s),vy:-20-Math.random()*60*s,g:60,r:0,vr:0,size:3+Math.random()*4,c:'rgba(84,94,115,.35)',life:.35+Math.random()*.35});}
 };
 const confetti=(v,n=140)=>{
   const cs=[COL.gold,COL.risky,COL.crazy,COL.safe,COL.ink];
@@ -209,7 +214,7 @@ const draw=(ctx,run,v,ui)=>{
     text(ctx,ui.banner.big,W/2,H*0.40+2,78,ui.banner.col||COL.ink,'center');
     if(ui.banner.small)text(ctx,ui.banner.small,W/2,H*0.40+42,32,COL.ink2,'center',700);
   }
-  for(const q of v.fx){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r);ctx.fillStyle=q.c;ctx.fillRect(-5,-3,10,6);ctx.restore();}
+  for(const q of v.fx){if(q.dust){ctx.globalAlpha=Math.min(1,q.life*3);ctx.fillStyle=q.c;ctx.beginPath();ctx.arc(q.x,q.y,q.size,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;continue;}ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r);ctx.fillStyle=q.c;ctx.fillRect(-5,-3,10,6);ctx.restore();}
 };
 
 // kleines SVG eines Teils für die Karten
@@ -227,6 +232,6 @@ const ICON={
   rotate:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 3v5h-5"/></svg>',
 };
 
-const A={W,H,PPM,COL,HEAD,ICON,SETS,createView,update,draw,confetti,svgIcon,tierCol,landing,surfaceY,toWorldX:(v,px)=>(px-W/2)/ppm(v)};
+const A={W,H,PPM,COL,HEAD,ICON,SETS,createView,update,draw,confetti,puff,svgIcon,tierCol,landing,surfaceY,toWorldX:(v,px)=>(px-W/2)/ppm(v)};
 (root.GT=root.GT||{}).ansicht=A;
 })(window);

@@ -49,6 +49,13 @@ button svg{width:22px;height:22px;flex:none}
 #resStats{font-weight:700}
 a.btn{font-family:var(--head);font-weight:800;font-size:18px;letter-spacing:.6px;text-align:center;text-decoration:none;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:8px;padding:9px 12px;box-shadow:0 4px 0 var(--shadow)}
 .row .grow{flex:1;min-width:0}
+a.xlink{font-family:var(--head);font-weight:800;font-size:15px;letter-spacing:.4px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:3px;text-underline-offset:3px;align-self:center}
+.intro{position:fixed;inset:0;background:rgba(31,42,68,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.introbox{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:0 6px 0 var(--shadow);padding:18px;max-width:400px;display:flex;flex-direction:column;gap:12px}
+.introbox h2{font-family:var(--head);font-size:34px;font-weight:800;text-transform:uppercase;line-height:1}
+.introbox h2 b{background:var(--gold);padding:0 5px;border-radius:3px;margin-left:4px}
+.introbox p{font-size:16px;line-height:1.35;display:flex;gap:10px}
+.introbox p b{font-family:var(--head);font-size:22px;background:var(--ink);color:var(--paper);border-radius:50%;width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center}
 button.small{font-size:15px;padding:6px 10px;box-shadow:0 3px 0 var(--shadow)}
 .shop{justify-content:flex-start;gap:6px}
 .shophead{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;font-size:16px;letter-spacing:.6px}
@@ -120,7 +127,7 @@ button.small{font-size:15px;padding:6px 10px;box-shadow:0 3px 0 var(--shadow)}
       <div class="row"><button class="grow" id="share">SHARE RESULT</button><button class="grow" id="clip">SAVE CLIP 9:16</button></div>
       <a class="btn" id="clipDl" hidden>DOWNLOAD CLIP</a>
       <div class="row"><button class="big primary grow" id="newRun">NEW RUN</button><button class="big grow" id="toDaily" hidden>PLAY TODAY</button></div>
-      <button class="small" id="shopBtn2">SHOP</button>
+      <div class="row"><a class="xlink grow" id="obLink" target="_blank" rel="noopener">Also try ONE BULLET: one shot a day</a><button class="small" id="shopBtn2">SHOP</button></div>
     </section>
     <section class="panel shop" id="p-shop" hidden>
       <div class="shophead"><b>SHOP</b><span>VAULT <b id="shopVault">0</b></span><button class="small" id="shopBack">BACK</button></div>
@@ -128,6 +135,15 @@ button.small{font-size:15px;padding:6px 10px;box-shadow:0 3px 0 var(--shadow)}
       <div id="shopLooks"></div>
       <div id="shopHelpers"></div>
     </section>
+  </div>
+</div>
+<div class="intro" id="intro" hidden role="dialog" aria-labelledby="introT">
+  <div class="introbox">
+    <h2 id="introT">Greed<b>Tower</b></h2>
+    <p><b>1</b> Pick a card and drop the piece. Every piece that stands multiplies your pot.</p>
+    <p><b>2</b> BANK any time to put the pot in your vault. If anything falls past the red line, the pot is gone.</p>
+    <p><b>3</b> One tower a day, the same cards for everyone. Practice as much as you like.</p>
+    <button class="big primary" id="introGo">LET'S STACK</button>
   </div>
 </div>
 <script src="vendor/planck.min.js"></script>

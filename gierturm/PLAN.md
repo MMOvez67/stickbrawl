@@ -259,11 +259,11 @@ Vor jedem „fertig“:
 - **Gate G3b.**
 
 ### B4 – Feinschliff und Paket (erst nach Abnahme 1)
-- B4-1 Restliche Rückmeldung aus dem Spaßtest (nur Werte und Bedienung) und Balance-Bericht neu. Die großen Punkte sind schon in B2b.
-- B4-2 Saft: Partikel beim Aufprall, leichtes Bildwackeln bei schweren Teilen, Pot zählt hoch, Karten zeigen „Pot wird …“.
-- B4-3 Ein-Bildschirm-Einführung beim ersten Start (drei Zeilen, ein Knopf).
-- B4-4 Links zwischen One Bullet und Gierturm (je eine Zeile im Ergebnis-Feld).
-- B4-5 `build.cjs` fertig: `dist/greed-tower.html`, `dist/greed-tower-itch.zip` (enthält `index.html`); Kopie nach `/mnt/project-files/spiele/gierturm/`, dazu `itch-seite.md` (Titel, Kurztext, Beschreibung auf Englisch, Schlagworte, Einstellungen 540 × 960) und drei Bildschirmfotos.
+- B4-1 ✅ Restliche Rückmeldung aus dem Spaßtest (nur Werte und Bedienung) und Balance-Bericht neu. Die großen Punkte sind schon in B2b.
+- B4-2 ✅ Saft: Partikel beim Aufprall, leichtes Bildwackeln bei schweren Teilen, Pot zählt hoch, Karten zeigen „Pot wird …“.
+- B4-3 ✅ Ein-Bildschirm-Einführung beim ersten Start (drei Zeilen, ein Knopf).
+- B4-4 ✅ Links zwischen One Bullet und Gierturm (je eine Zeile im Ergebnis-Feld).
+- B4-5 ✅ `build.cjs` fertig: `dist/greed-tower.html`, `dist/greed-tower-itch.zip` (enthält `index.html`); Kopie nach `/mnt/project-files/spiele/gierturm/`, dazu `itch-seite.md` (Titel, Kurztext, Beschreibung auf Englisch, Schlagworte, Einstellungen 540 × 960) und drei Bildschirmfotos.
 - **Gate G4**, danach Bericht mit der Bitte um **Abnahme 2 (Upload)**.
 
 ## 7. Gates (messbar)
