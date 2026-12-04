@@ -1,4 +1,4 @@
-# Gierturm – Bauplan v1 (04.12.2026)
+# Gierturm – Bauplan v1.1 (04.12.2026, v1.1 nach Abnahme 1)
 
 Arbeitstitel im Spiel: **GREED TOWER** (Konstante `GAME_NAME`, Namens-Check vor Steam offen). Oberfläche Englisch, Doku Deutsch.
 Dieser Plan ist der Vertrag für den Umsetzer. Er ist so geschrieben, dass ein anderes Modell ihn Batch für Batch abarbeitet, sich selbst prüft und Mashl nur zweimal braucht.
@@ -21,7 +21,7 @@ Dieser Plan ist der Vertrag für den Umsetzer. Er ist so geschrieben, dass ein a
    - Andere Spiele im Repo nicht anfassen. Ausnahmen: ein Absatz in der Repo-`CLAUDE.md` (B0) und je ein Link in `einschuss.html` und im Gierturm (B4).
    - Nichts hochladen, nichts kaufen, keine Nachrichten an Menschen. itch.io macht Mashl.
 6. **Keine erfundenen Zahlen.** Messwerte in Berichten stammen aus den Testausgaben.
-7. Light Mode ist Pflicht (heller Hintergrund). Kein Stil aus anderen Projekten übernehmen. Grafik bleibt schlicht bis nach dem Spaßtest.
+7. Light Mode ist Pflicht (heller Hintergrund). Kein Stil aus anderen Projekten übernehmen. Ab B2b gilt der Stilvertrag in Abschnitt 2b.
 
 ## 1. Was wir aus den anderen Spielen mitnehmen
 
@@ -111,6 +111,26 @@ Die Angebote hängen nur von Seed und Zugnummer ab, nicht davon, was der Spieler
 - Heller Hintergrund, Teile als flache Formen mit dunkler Kontur, Farbe nach Stufe (sicher blaugrau, riskant orange, verrückt rot). Höhenmarken am Rand.
 - Bust: 1,5 s Zeitlupe (0,35-fach), Kamera fährt auf den ganzen Turm, Text „BUST · lost 3,480“. Bank: Konfetti, „BANKED 3,480“.
 - Während des Fallens zeigt eine Wackel-Anzeige, wie unruhig der Turm ist.
+
+## 2b. Rückmeldung aus Abnahme 1 (Mashl, 04.12.2026) und Folgen
+
+Antworten: 1 ja, sofort noch eine Partie. 2 Bust fair, aber man vergisst vor Gier das Aussteigen. 3 „Noch ein Teil“ spannend, BANK fast nie gedrückt: es gibt keinen Grund, nichts zeigt, was man gesichert hat, nichts kann man damit kaufen. 4 –. 5 Nervt: bei guten Türmen durch Rumfummeln Millionen verloren, sonst bei Tausenden.
+Mashl: „Wirklich gutes Spiel“, Name passt, Design wirkt zu sehr nach Standard (Systemfarben, Systemschrift, Emojis). Handy-App oder fertiges Produkt denkbar.
+
+**Folgen:**
+1. **BANK braucht einen Sinn.** Gesicherte Pots wandern in den **Tresor** (Summe über alle Partien, im Speicherstand). Das Angebot zeigt dauerhaft „VAULT“ und den Bestwert. Ein Bust kostet den Pot, nie den Tresor.
+2. **Gier sichtbar machen, ohne zu bevormunden.** Ab einem Pot über dem eigenen Bestwert pulsiert der BANK-Knopf und zeigt „NEW BEST – BANK?“. Keine automatische Bank.
+3. **Fummeln entschärfen.** Beim Zielen zeigt das Geisterbild unten am Turm, wo das Teil zuerst aufkommt (Auftreffpunkt). Kein Rückgängig.
+4. **Eigener Stil** (Stilvertrag unten). Keine Emojis in der Oberfläche (Teilen-Text darf welche haben).
+5. Handy-App, Steam, Shop mit Upgrades: nicht in v1, siehe §9 und `PARKPLATZ.md`.
+
+### Stilvertrag (ab B2b)
+- Eigene Palette als CSS-Variablen und Konstanten in `ansicht.js`, keine reinen Systemfarben. Richtung „Baustelle bei Tag“: warmes Papier-Weiß als Grund, tiefes Tintenblau für Text und Konturen, Signalgelb als Hauptfarbe (Gold/Gier), Teile-Stufen sicher = Schiefergrün-Grau, riskant = Bernstein, verrückt = Ziegelrot. Kontrast Text/Grund mindestens 4,5:1 (im Test berechnet).
+- Eine Schrift mit Charakter für Zahlen und Überschriften, lokal eingebettet (OFL, z. B. eine kondensierte Grotesk), Lizenz in `gierturm/LIZENZEN.md`. Fließtext darf Systemschrift bleiben. Keine Schrift von einem CDN.
+- Ikonen als eigenes Inline-SVG (Ton an/aus, Drehen, Links/Rechts), keine Emojis.
+- Karten wie Spielkarten: Form groß, Faktor groß, Stufe als Band oben. Knöpfe mit kräftiger Kante unten (gedrückt = Kante weg).
+- Teile mit leichter Innenschattierung oder Musterstreifen je Stufe (Canvas, kein Bild), damit sie nach Material aussehen.
+- Bildschirmfotos nach jeder Stiländerung prüfen: wirkt nicht wie eine Standard-Vorlage, Zahlen sofort lesbar.
 
 ## 3. Physik-Grundlage (schon geprüft)
 
@@ -203,8 +223,16 @@ Vor jedem „fertig“:
 - B2-7 ✅ Einzeldatei für Mashls Test nach `/mnt/project-files/spiele/gierturm/greed-tower.html` (per `build.cjs`, das hier schon entsteht).
 - **Gate G2**, danach Bericht mit der Bitte um **Abnahme 1 (Spaßtest)**. Nicht warten: weiter mit B3.
 
+### B2b – Rückmeldung Spaßtest: Tresor und eigener Stil (vor B3)
+- B2b-1 Tresor: `vault`, `best`, `runs` im Speicherstand `greedTower.v1` (Grundlage für B3-1); nach BANK zählt der Pot hoch in den Tresor; Angebot und Kopfzeile zeigen VAULT und BEST.
+- B2b-2 BANK-Knopf: zeigt immer den Pot; über dem Bestwert Hinweis „NEW BEST – BANK?“ mit Pulsieren.
+- B2b-3 Auftreffpunkt beim Zielen (Markierung, wo das Teil zuerst den Turm oder die Plattform berührt; reine Geometrie aus `bbox`/Formen, kein Physik-Vorlauf).
+- B2b-4 Stilvertrag aus §2b umsetzen: Palette, Schrift, SVG-Ikonen, Karten, Knöpfe, Teile-Material. Keine Emojis in der Oberfläche.
+- B2b-5 Tests in `seite.test.cjs`: Tresor steigt nach BANK um genau den Pot und bleibt nach Bust gleich; Speicherstand übersteht Neuladen; keine Emojis im sichtbaren Text; Kontrast ≥ 4,5:1 für Text auf Grund; G2-Prüfungen weiter grün.
+- **Gate G2b**, danach Bildschirmfotos an Mashl (kein Warten, weiter mit B3).
+
 ### B3 – Täglich, Teilen, Clip
-- B3-1 Tagesmodus, Üben, `?p=`, Speicherstand, Serie, Statistik.
+- B3-1 Tagesmodus, Üben, `?p=`, Speicherstand (erweitert den aus B2b-1), Serie, Statistik. Tresor zählt in beiden Modi.
 - B3-2 Wiederherstellen einer laufenden Tagespartie nach dem Neuladen.
 - B3-3 SHARE RESULT (Zwischenablage, Rückfall `prompt`).
 - B3-4 `clip.js`: Finale als 9:16-Clip, Download-Knopf.
@@ -212,7 +240,7 @@ Vor jedem „fertig“:
 - **Gate G3.**
 
 ### B4 – Feinschliff und Paket (erst nach Abnahme 1)
-- B4-1 Mashls Rückmeldung aus dem Spaßtest umsetzen (nur Werte und Bedienung, keine neuen Funktionen) und Balance-Bericht neu.
+- B4-1 Restliche Rückmeldung aus dem Spaßtest (nur Werte und Bedienung) und Balance-Bericht neu. Die großen Punkte sind schon in B2b.
 - B4-2 Saft: Partikel beim Aufprall, leichtes Bildwackeln bei schweren Teilen, Pot zählt hoch, Karten zeigen „Pot wird …“.
 - B4-3 Ein-Bildschirm-Einführung beim ersten Start (drei Zeilen, ein Knopf).
 - B4-4 Links zwischen One Bullet und Gierturm (je eine Zeile im Ergebnis-Feld).
@@ -242,6 +270,13 @@ Vor jedem „fertig“:
 - Mit 25 Teilen im Turm: mittlere Zeit pro Bild unter 8 ms (in Chromium gemessen, Wert in `STAND.md`).
 - Bildschirmfoto-Liste aus Abschnitt 5 abgehakt.
 
+**G2b – Tresor und Stil:**
+- Nach BANK steigt der Tresor um genau den Pot; nach Bust bleibt er gleich; Neuladen behält Tresor und Bestwert.
+- Kein Emoji im sichtbaren Text der Seite (Unicode-Prüfung im Test).
+- Kontrast Text/Grund ≥ 4,5:1 für alle Textfarben der Palette.
+- Schrift kommt aus einer lokalen Datei, Lizenz in `gierturm/LIZENZEN.md`; keine Anfrage an fremde Server (Test zählt Netzwerk-Anfragen).
+- Alle G2-Prüfungen weiter grün, Bildzeit-Mittel mit 25 Teilen unter 8 ms.
+
 **G3 – Täglich, Teilen, Clip:**
 - Zwei Seitenaufrufe am selben Tag zeigen dieselben Karten; gestellte Uhr auf den nächsten Tag zeigt andere.
 - Nach beendeter Tagespartie ist heute keine zweite zählende Partie möglich; Neuladen mitten in der Partie stellt Zug, Pot und Turm wieder her (Hash gleich).
@@ -269,7 +304,7 @@ Antwort „ja“ auf Frage 1 genügt für B4. Bei „nein“: eine Runde Nachbes
 
 ## 9. Nicht in dieser Version
 
-Steam-Fassung, Online-Bestenliste, weitere Teile, Wind und andere Störungen, Münzen und Freischaltungen, eigene Grafik und Musik, Übersetzungen. Alles steht in `PARKPLATZ.md`.
+Steam-Fassung, Handy-App (Store), Online-Bestenliste, weitere Teile, Wind und andere Störungen, Shop mit Upgrades und Freischaltungen (Tresor ist schon da, Ausgeben kommt später), eigene Musik, Übersetzungen. Alles steht in `PARKPLATZ.md`.
 
 ## 10. Startprompt für den Umsetzer
 
@@ -277,7 +312,7 @@ Steam-Fassung, Online-Bestenliste, weitere Teile, Wind und andere Störungen, M�
 Du baust das Browserspiel Gierturm im Repo mmovez67/stickbrawl, Ordner gierturm/.
 Der Vertrag ist gierturm/PLAN.md. Lies zuerst PLAN.md, dann gierturm/STAND.md und
 gierturm/OFFEN.md, falls vorhanden.
-Arbeite genau den nächsten offenen Batch aus Abschnitt 6 ab (B0 und B1 zusammen),
+Arbeite genau den nächsten offenen Batch aus Abschnitt 6 ab (Reihenfolge B2b, B3, B4),
 halte dich an Abschnitt 0 und prüfe dich nach Abschnitt 5. Fertig ist der Batch erst,
 wenn sein Gate aus Abschnitt 7 grün ist. Dann: Pull Request öffnen, bei grünen Tests
 selbst zusammenführen, STAND.md ergänzen und Mashl in höchstens 80 Wörtern berichten.

@@ -2,6 +2,11 @@
 
 Neueste Einträge oben. Zahlen nur aus Testausgaben.
 
+## 04.12.2026 – Abnahme 1 bestanden, Plan v1.1
+Mashl: Frage 1 „ja, auf jeden Fall“. BANK wird ignoriert (kein Tresor, nichts zu kaufen), Design wirkt zu standardmäßig. Folgen in PLAN §2b, neuer Batch **B2b** (Tresor, BANK-Hinweis, Auftreffpunkt, eigener Stil) vor B3. Shop/Upgrades und Handy-App im Parkplatz.
+
+**Nächster Schritt:** B2b.
+
 ## 04.12.2026 – B2 fertig (Gate G2 grün), wartet auf Abnahme 1
 **Erledigt:** B2-1 bis B2-7.
 - `index.html` (hell, Feld 540 × 960, ab 820 px Bedienfeld rechts), `src/ansicht.js` (Kamera, Höhenmarken, Bust-Linie, Geisterbild, Kopfzeile POT/PIECE/WOBBLE, Konfetti), `src/app.js` (feste 60 Ticks, Maus/Tastatur/Touch, Karten, BANK, ROTATE, DROP, Zeitlupe 0,35× bei Bust), `src/ton.js` (WebAudio-Synth), `build.cjs` (Einzeldatei mit planck-Lizenz).
