@@ -12,7 +12,7 @@ const LEAD=30,IDLE=40,HOLD=2;   // Ticks vor der vorletzten Wahl, Ticks Wartezei
 const supported=()=>typeof root.MediaRecorder!=='undefined'&&typeof HTMLCanvasElement!=='undefined'&&!!HTMLCanvasElement.prototype.captureStream;
 const txt=(x,s,px,py,size,col,align='center',w=800)=>{x.font=`${w} ${size}px ${A.HEAD}`;x.fillStyle=col;x.textAlign=align;x.textBaseline='alphabetic';x.fillText(s,px,py);};
 
-// opt: {seed, log, endTick, title, sub} -> Promise<{blob, mime, frames, seconds}> (blob null, wenn der Browser nicht aufnehmen kann)
+// opt: {seed, log, endTick, sub, look} -> Promise<{blob, mime, frames, seconds}> (blob null, wenn der Browser nicht aufnehmen kann)
 function record(opt){
   return new Promise(resolve=>{
     if(!supported()){resolve({blob:null});return;}
@@ -21,7 +21,7 @@ function record(opt){
     const startTick=Math.max(from>0?log[from-1].tick:0,(log[from]?log[from].tick:0)-LEAD);
     const run=K.replay(opt.seed,log.slice(0,from),startTick);
     let next=from;
-    const view=A.createView(),ui={aimX:0,aimRot:0,wobble:0,banner:null,peak:K.towerTop(run),shownPot:null,best:0};
+    const view=A.createView(),ui={aimX:0,aimRot:0,wobble:0,banner:null,peak:K.towerTop(run),shownPot:null,best:0,look:opt.look};
     for(let i=0;i<120;i++)A.update(view,run,ui,1/60);
     let impact=0;run.world.on('post-solve',(c,imp)=>{const n=imp.normalImpulses;for(let i=0;i<n.length;i++)if(n[i]>impact)impact=n[i];});
 

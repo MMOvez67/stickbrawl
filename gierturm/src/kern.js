@@ -58,8 +58,8 @@ const topCenter=run=>{
 // ── Angebote ───────────────────────────────────────────────────────────────
 const tierRow=turn=>{let row=R.offerTable[0];for(const r of R.offerTable)if(turn>=r.from)row=r;return row;};
 const pickTier=(spec,r)=>{if(typeof spec==='string')return spec;let u=r(),acc=0;for(const[t,p]of spec){acc+=p;if(u<acc)return t;}return spec[spec.length-1][0];};
-const offers=(seed,turn)=>{
-  const r=rngFor(seed,'offer',turn),row=tierRow(turn);
+const offers=(seed,turn,branch='offer')=>{
+  const r=rngFor(seed,branch,turn),row=tierRow(turn);
   const ta=pickTier(row.a,r),tb=pickTier(row.b,r);
   const listA=BY_TIER[ta],a=listA[Math.floor(r()*listA.length)];
   const listB=BY_TIER[tb].filter(id=>id!==a),b=listB[Math.floor(r()*listB.length)];
@@ -68,12 +68,29 @@ const offers=(seed,turn)=>{
 
 // ── Partie ─────────────────────────────────────────────────────────────────
 const TERMINAL={bust:1,banked:1};
-const createRun=seed=>{
+// opts.daily: Tagespartie (Hilfen verboten). Gehört zur Partie, nicht ins Protokoll.
+const createRun=(seed,opts={})=>{
   seed=seed>>>0;
   const world=new pl.World({gravity:pl.Vec2(0,W.gravity),allowSleep:true});
-  world.createBody({position:pl.Vec2(0,-W.platformH/2)}).createFixture(pl.Box(W.platformW/2,W.platformH/2),{friction:W.platformFriction});
-  return{seed,world,tick:0,state:'offer',turn:1,pot:R.pot.start,pieces:[],settled:0,log:[],
+  const platform=world.createBody({position:pl.Vec2(0,-W.platformH/2)});
+  platform.createFixture(pl.Box(W.platformW/2,W.platformH/2),{friction:W.platformFriction});
+  return{seed,world,platform,platformW:W.platformW,daily:!!opts.daily,helper:null,glue:0,rerolled:false,welds:0,
+    tick:0,state:'offer',turn:1,pot:R.pot.start,pieces:[],settled:0,log:[],
     offer:offers(seed,1),current:null,fall:null,endTick:null,maxFall:0,bustPiece:null,lost:0};
+};
+// Kleber (B3b): das gerade ruhende Teil wird mit dem höchsten Teil verschweißt, das es berührt und das tiefer liegt.
+// Liegt es nur auf der Plattform, bleibt der Kleber für das nächste Teil.
+const tryGlue=(run,pc)=>{
+  const me=pc.body,my=me.getPosition().y;let best=null,by=-1e9;
+  for(let ce=me.getContactList();ce;ce=ce.next){
+    if(!ce.contact.isTouching())continue;
+    const o=ce.other;const op=run.pieces.find(q=>q.body===o);if(!op)continue;
+    const oy=o.getPosition().y;if(oy<my&&oy>by){best=o;by=oy;}
+  }
+  if(!best)return false;
+  const a=me.getPosition(),b=best.getPosition();
+  run.world.createJoint(pl.WeldJoint({frequencyHz:0,dampingRatio:0},me,best,pl.Vec2((a.x+b.x)/2,(a.y+b.y)/2)));
+  run.welds++;return true;
 };
 const addBody=(run,id,x,y,rot)=>{
   const def=PIECE[id],D=R.defaults;
@@ -98,6 +115,7 @@ const step=run=>{
     const f=run.fall;f.ticks++;f.calm=isCalm(run)?f.calm+1:0;
     if((f.ticks>=C.minTicks&&f.calm>=C.need)||f.ticks>=C.maxTicks){
       run.maxFall=Math.max(run.maxFall,f.ticks);
+      if(run.glue>0&&tryGlue(run,run.pieces[run.pieces.length-1]))run.glue--;
       run.pot=grow(run.pot,run.current);run.settled++;run.turn++;
       run.state='offer';run.offer=offers(run.seed,run.turn);run.current=null;run.fall=null;
     }
@@ -105,7 +123,8 @@ const step=run=>{
   return run;
 };
 
-// Eingaben: {type:'pick',i} · {type:'drop',x,rot} · {type:'bank'}. Ungültig -> false, nichts protokolliert.
+// Eingaben: {type:'pick',i} · {type:'drop',x,rot} · {type:'bank'} · {type:'helper',id} (nur Tick 0, nur Üben) · {type:'reroll'}.
+// Ungültig -> false, nichts protokolliert.
 const input=(run,ev)=>{
   if(!ev||TERMINAL[run.state])return false;
   if(ev.tick!=null&&ev.tick!==run.tick)return false;
@@ -117,6 +136,17 @@ const input=(run,ev)=>{
     if(xr<W.aimMin||xr>W.aimMax)return false;
     addBody(run,run.current,xr,spawnY(run,run.current,ev.rot),ev.rot);
     run.state='fall';run.fall={ticks:0,calm:0,dropTick:run.tick};e={tick:run.tick,type:'drop',x:xr,rot:ev.rot};
+  }else if(ev.type==='helper'&&!run.daily&&run.tick===0&&run.turn===1&&run.state==='offer'&&!run.helper&&R.helpers[ev.id]){
+    run.helper=ev.id;
+    if(ev.id==='glue')run.glue=R.helpers.glue.uses;
+    if(ev.id==='wide'){
+      run.platformW=W.platformW+R.helpers.wide.extra;
+      run.platform.destroyFixture(run.platform.getFixtureList());
+      run.platform.createFixture(pl.Box(run.platformW/2,W.platformH/2),{friction:W.platformFriction});
+    }
+    e={tick:run.tick,type:'helper',id:ev.id};
+  }else if(ev.type==='reroll'&&run.helper==='reroll'&&!run.rerolled&&run.state==='offer'){
+    run.rerolled=true;run.offer=offers(run.seed,run.turn,'reroll');e={tick:run.tick,type:'reroll'};
   }else if(ev.type==='bank'&&run.state==='offer'&&run.turn>1){
     run.state='banked';run.endTick=run.tick;e={tick:run.tick,type:'bank'};
   }
@@ -126,8 +156,8 @@ const input=(run,ev)=>{
 
 // Wiederholung. Ohne bisTick: alle Eingaben, danach bis das fallende Teil ruht oder Bust.
 // Mit bisTick: Zustand nach bisTick Ticks (Eingaben mit tick <= bisTick angewandt).
-const replay=(seed,log,bisTick)=>{
-  const run=createRun(seed);
+const replay=(seed,log,bisTick,opts)=>{
+  const run=createRun(seed,opts);
   for(const e of log){
     if(bisTick!=null&&e.tick>bisTick)break;
     if(e.tick<run.tick)throw new Error('replay: Protokoll nicht geordnet bei Tick '+e.tick);
@@ -140,7 +170,7 @@ const replay=(seed,log,bisTick)=>{
 };
 
 const hash=run=>run.pieces.map(pc=>{const p=pc.body.getPosition();return p.x.toFixed(9)+','+p.y.toFixed(9)+','+pc.body.getAngle().toFixed(9);}).join('|')
-  +`#pot${run.pot}#turn${run.turn}#${run.state}#t${run.tick}`;
+  +`#pot${run.pot}#turn${run.turn}#${run.state}#t${run.tick}#h${run.helper||''}${run.welds}`;
 const result=run=>({banked:run.state==='banked'?run.pot:0,pieces:run.settled,bust:run.state==='bust',lost:run.state==='bust'?run.lost:0});
 const fmt=n=>String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const shareText=(label,res)=>{

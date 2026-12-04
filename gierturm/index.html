@@ -49,6 +49,18 @@ button svg{width:22px;height:22px;flex:none}
 #resStats{font-weight:700}
 a.btn{font-family:var(--head);font-weight:800;font-size:18px;letter-spacing:.6px;text-align:center;text-decoration:none;color:var(--ink);background:var(--gold);border:2px solid var(--ink);border-radius:8px;padding:9px 12px;box-shadow:0 4px 0 var(--shadow)}
 .row .grow{flex:1;min-width:0}
+button.small{font-size:15px;padding:6px 10px;box-shadow:0 3px 0 var(--shadow)}
+.shop{justify-content:flex-start;gap:6px}
+.shophead{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:800;font-size:16px;letter-spacing:.6px}
+.shophead>b{font-size:26px;flex:1}
+.shop h3{font-family:var(--head);font-weight:800;font-size:14px;letter-spacing:1px;text-transform:uppercase;color:var(--ink2);margin-top:6px;border-bottom:2px solid var(--line);padding-bottom:2px}
+.shoprow{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.shoprow>div{min-width:0}
+.shoprow b{font-family:var(--head);font-weight:800;font-size:17px;letter-spacing:.5px;display:block}
+.shoprow span{font-size:12px;color:var(--ink2);display:block}
+.shoprow button{font-size:14px;padding:6px 9px;box-shadow:0 3px 0 var(--shadow);flex:none}
+.shoprow button.gold{background:var(--gold)}
+.shoprow button.on{background:var(--ink);color:var(--paper)}
 .vaultline{display:flex;justify-content:space-between;font-family:var(--head);font-weight:700;font-size:15px;letter-spacing:.5px;color:var(--ink2)}
 .vaultline b{color:var(--ink);font-weight:800}
 #resTitle{font-family:var(--head);font-size:34px;font-weight:800;text-align:center;line-height:1}
@@ -85,6 +97,7 @@ a.btn{font-family:var(--head);font-weight:800;font-size:18px;letter-spacing:.6px
         <button class="card" id="card1"></button>
       </div>
       <button class="bank" id="bank">BANK</button>
+      <div class="row"><span class="tag" id="helperTag" hidden></span><span class="grow"></span><button class="small" id="reroll" hidden>REROLL CARDS</button><button class="small" id="shopBtn">SHOP</button></div>
     </section>
     <section class="panel" id="p-aim" hidden>
       <div class="row">
@@ -107,6 +120,13 @@ a.btn{font-family:var(--head);font-weight:800;font-size:18px;letter-spacing:.6px
       <div class="row"><button class="grow" id="share">SHARE RESULT</button><button class="grow" id="clip">SAVE CLIP 9:16</button></div>
       <a class="btn" id="clipDl" hidden>DOWNLOAD CLIP</a>
       <div class="row"><button class="big primary grow" id="newRun">NEW RUN</button><button class="big grow" id="toDaily" hidden>PLAY TODAY</button></div>
+      <button class="small" id="shopBtn2">SHOP</button>
+    </section>
+    <section class="panel shop" id="p-shop" hidden>
+      <div class="shophead"><b>SHOP</b><span>VAULT <b id="shopVault">0</b></span><button class="small" id="shopBack">BACK</button></div>
+      <p class="hint">Paid from your vault. Looks are yours forever and never change the physics.</p>
+      <div id="shopLooks"></div>
+      <div id="shopHelpers"></div>
     </section>
   </div>
 </div>

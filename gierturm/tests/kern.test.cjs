@@ -105,4 +105,31 @@ ok(K.dailySeed(12)===K.hashStr('greed-tower-daily-12')&&K.dailySeed(1)!==K.daily
  const pc=run.pieces.at(-1),bottom=pc.body.getPosition().y-K.bbox(pc.id,0).h/2;
  ok(Math.abs(bottom-top-R.world.dropGap)<1e-9,`Abwurf: Unterkante ${R.world.dropGap} m über der Turmspitze`);
 }
+// 8. Hilfen (B3b, Gate G3b)
+{
+  const bots=['sorgfaeltig','gierig','schlampig'];
+  for(const h of Object.keys(R.helpers)){
+    let same=true,n=0;
+    for(let i=0;i<30;i++){
+      const run=B.playSeed(bots[i%3],K.dailySeed(100+i),{helper:h,maxPieces:12});n++;
+      const rp=K.replay(run.seed,run.log,run.tick);
+      if(K.hash(rp)!==K.hash(run)||JSON.stringify(K.result(rp))!==JSON.stringify(K.result(run)))same=false;
+    }
+    ok(same,`G3b Wiederholung mit ${h}: ${n} Bot-Partien, gleicher hash und result`);
+  }
+  const d=K.createRun(K.dailySeed(3),{daily:true});
+  ok(Object.keys(R.helpers).every(id=>!K.input(d,{type:'helper',id}))&&d.log.length===0&&!K.input(d,{type:'reroll'}),'G3b Hilfen im Tagesmodus abgelehnt');
+  const plain=K.createRun(K.dailySeed(3));
+  ok(JSON.stringify(d.offer)===JSON.stringify(plain.offer)&&[1,5,12].every(t=>K.offers(d.seed,t).join()===K.offers(plain.seed,t).join()),'G3b Tageskarten gleich, egal ob Hilfen möglich sind');
+  const r=K.createRun(7);K.step(r);
+  ok(!K.input(r,{type:'helper',id:'wide'}),'G3b Hilfe nur in Tick 0');
+  const r2=K.createRun(7);ok(K.input(r2,{type:'helper',id:'glue'})&&!K.input(r2,{type:'helper',id:'wide'}),'G3b höchstens eine Hilfe pro Partie');
+  ok(!K.input(r2,{type:'reroll'}),'G3b Neu würfeln nur mit der Hilfe REROLL');
+  const r3=K.createRun(7);K.input(r3,{type:'helper',id:'reroll'});const before=r3.offer.join();
+  ok(K.input(r3,{type:'reroll'})&&r3.offer.join()===K.offers(7,1,'reroll').join()&&!K.input(r3,{type:'reroll'}),`G3b REROLL einmal pro Partie (${before} -> ${r3.offer.join()})`);
+  const r4=K.createRun(7);K.input(r4,{type:'helper',id:'wide'});
+  ok(Math.abs(r4.platformW-R.world.platformW-R.helpers.wide.extra)<1e-9,`G3b WIDE BASE: Plattform ${r4.platformW.toFixed(1)} m`);
+  const g=B.playSeed('sorgfaeltig',K.dailySeed(9),{helper:'glue',maxPieces:4});
+  ok(g.welds===1&&g.glue===0,`G3b GLUE verschweißt genau ein Teil (${g.welds})`);
+}
 console.log(fail?`FAILED (${fail})`:'ALL OK');process.exit(fail?1:0);

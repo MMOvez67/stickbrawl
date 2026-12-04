@@ -10,18 +10,42 @@ const HEAD="'Barlow Condensed',system-ui,-apple-system,'Segoe UI',Arial,sans-ser
 const tierOf=id=>K.PIECE[id].tier;
 const tierCol=id=>COL[tierOf(id)];
 
-// Material je Stufe als kleines Muster (einmal erzeugt): sicher glatt mit Fuge, riskant Schraffur, verrückt Warnstreifen
-const patterns={};
-const pattern=(ctx,tier)=>{
-  if(patterns[tier])return patterns[tier];
-  const c=(root.document?document.createElement('canvas'):null);if(!c)return COL[tier];
-  const s=16;c.width=c.height=s;const g=c.getContext('2d');
-  g.fillStyle=COL[tier];g.fillRect(0,0,s,s);
-  if(tier==='safe'){g.fillStyle='rgba(255,255,255,.13)';g.fillRect(0,0,s,s/2);g.fillStyle='rgba(31,42,68,.12)';g.fillRect(0,s-2,s,2);}
-  else if(tier==='risky'){g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=3;g.beginPath();g.moveTo(-4,s+4);g.lineTo(s+4,-4);g.moveTo(-4,4);g.lineTo(4,-4);g.moveTo(s-4,s+4);g.lineTo(s+4,s-4);g.stroke();}
-  else{g.fillStyle='rgba(31,42,68,.28)';g.beginPath();g.moveTo(0,0);g.lineTo(s/2,0);g.lineTo(0,s/2);g.closePath();g.fill();g.beginPath();g.moveTo(s,0);g.lineTo(s,s/2);g.lineTo(s/2,s);g.lineTo(0,s);g.closePath();g.fill();}
-  return(patterns[tier]=ctx.createPattern(c,'repeat'));
+// Material je Teile-Satz und Stufe als kleines Muster (einmal erzeugt). Shop B3b: Standard, Holz, Stein, Glas.
+// Standard: sicher glatt mit Fuge, riskant Schraffur, verrückt Warnstreifen. Die Stufe bleibt in jedem Satz am Farbton erkennbar.
+const SETS={
+  standard:{safe:COL.safe,risky:COL.risky,crazy:COL.crazy},
+  wood:{safe:'#9a6b3f',risky:'#c48a3a',crazy:'#7a3a24'},
+  stone:{safe:'#7f8790',risky:'#a8957a',crazy:'#8a5a55'},
+  glass:{safe:'rgba(120,170,190,.55)',risky:'rgba(230,170,80,.55)',crazy:'rgba(210,90,70,.55)'},
 };
+const patterns={};
+const pattern=(ctx,tier,set='standard')=>{
+  const key=set+'/'+tier;if(patterns[key])return patterns[key];
+  const base=(SETS[set]||SETS.standard)[tier];
+  const c=(root.document?document.createElement('canvas'):null);if(!c)return base;
+  const s=set==='wood'?32:16;c.width=c.height=s;const g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,s,s);
+  if(set==='standard'){
+    if(tier==='safe'){g.fillStyle='rgba(255,255,255,.13)';g.fillRect(0,0,s,s/2);g.fillStyle='rgba(31,42,68,.12)';g.fillRect(0,s-2,s,2);}
+    else if(tier==='risky'){g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=3;g.beginPath();g.moveTo(-4,s+4);g.lineTo(s+4,-4);g.moveTo(-4,4);g.lineTo(4,-4);g.moveTo(s-4,s+4);g.lineTo(s+4,s-4);g.stroke();}
+    else{g.fillStyle='rgba(31,42,68,.28)';g.beginPath();g.moveTo(0,0);g.lineTo(s/2,0);g.lineTo(0,s/2);g.closePath();g.fill();g.beginPath();g.moveTo(s,0);g.lineTo(s,s/2);g.lineTo(s/2,s);g.lineTo(0,s);g.closePath();g.fill();}
+  }else if(set==='wood'){
+    // Maserung: waagerechte Wellenlinien
+    g.strokeStyle='rgba(40,20,5,.25)';g.lineWidth=1.5;
+    for(let y=3;y<s;y+=7){g.beginPath();for(let x=0;x<=s;x+=4)g.lineTo(x,y+Math.sin((x+y*3)/s*Math.PI*2)*1.6);g.stroke();}
+    g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,0,s,s/3);
+  }else if(set==='stone'){
+    // Körnung: feste Punkte (kein Zufall, damit jedes Bild gleich aussieht)
+    const dots=[[2,3,.25],[9,2,.18],[13,7,.3],[5,9,.2],[11,13,.22],[3,14,.28],[7,6,.12],[14,12,.15]];
+    for(const[x,y,a]of dots){g.fillStyle=`rgba(31,42,68,${a})`;g.fillRect(x,y,2,2);}
+    g.fillStyle='rgba(255,255,255,.18)';g.fillRect(6,11,2,1);g.fillRect(1,7,1,2);
+  }else if(set==='glass'){
+    g.fillStyle='rgba(255,255,255,.35)';g.fillRect(0,0,s,3);
+    g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5;g.beginPath();g.moveTo(2,s-2);g.lineTo(s-2,2);g.stroke();
+  }
+  return(patterns[key]=ctx.createPattern(c,'repeat'));
+};
+const look=ui=>(ui&&ui.look)||{set:'standard',bg:'day',gold:false};
 
 const createView=()=>({bottom:-0.2*H/PPM,zoom:1,fx:[],shake:0,t:0});
 const ppm=v=>PPM*v.zoom;
@@ -61,10 +85,10 @@ const pathShapes=(ctx,v,list)=>{
     if(!sh.poly&&sh.ang!=null){ctx.beginPath();ctx.moveTo(sx(v,sh.x),sy(v,sh.y));ctx.lineTo(sx(v,sh.x+Math.cos(sh.ang)*sh.circle*.8),sy(v,sh.y+Math.sin(sh.ang)*sh.circle*.8));ctx.stroke();}
   }
 };
-const drawPiece=(ctx,v,pc)=>{
+const drawPiece=(ctx,v,pc,set)=>{
   const list=K.worldShapes(pc.body,pc.id);
   for(const sh of list)if(!sh.poly)sh.ang=pc.body.getAngle()+Math.PI/2;
-  ctx.fillStyle=pattern(ctx,tierOf(pc.id));ctx.strokeStyle=COL.ink;ctx.lineWidth=2.5;ctx.lineJoin='round';
+  ctx.fillStyle=pattern(ctx,tierOf(pc.id),set);ctx.strokeStyle=COL.ink;ctx.lineWidth=2.5;ctx.lineJoin='round';
   pathShapes(ctx,v,list);
 };
 // Geisterbild beim Zielen: exakte 90°-Drehung, Position wie beim Abwurf
@@ -72,7 +96,7 @@ const ghostShapes=(id,rot,x,y)=>K.shapes(id).map(sh=>sh.poly?{poly:sh.poly.map(p
 
 // Auftreffpunkt (PLAN B2b-3): höchste Stelle von Turm oder Plattform unter der Breite des Teils. Reine Geometrie.
 const surfaceY=(run,a,b)=>{
-  let best=null;const pw=R.world.platformW/2;
+  let best=null;const pw=(run.platformW||R.world.platformW)/2;
   if(b>=-pw&&a<=pw)best=0;
   for(const pc of run.pieces){
     for(const sh of K.worldShapes(pc.body,pc.id)){
@@ -98,9 +122,31 @@ const landing=(run,id,rot,x)=>{const bb=K.bbox(id,rot);const a=x-bb.w/2,b=x+bb.w
 
 const text=(ctx,s,x,y,size,col,align='left',weight=800,font=HEAD)=>{ctx.font=`${weight} ${size}px ${font}`;ctx.textAlign=align;ctx.fillStyle=col;ctx.fillText(s,x,y);};
 
+// Hintergründe (Shop B3b): Tag (Papier), Abend (warmer Verlauf mit Sonne), Baustelle (Gerüst und Kran). Nur Zeichnung.
+const drawBackground=(ctx,bg,v)=>{
+  const g=ctx.createLinearGradient(0,0,0,H);
+  if(bg==='dusk'){g.addColorStop(0,'#f3e2c8');g.addColorStop(0.6,'#f0c9a4');g.addColorStop(1,'#e6ad8f');}
+  else{g.addColorStop(0,COL.paper);g.addColorStop(1,COL.paper2);}
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(bg==='dusk'){
+    const sy0=H*0.62-Math.max(0,v.bottom)*6;
+    ctx.fillStyle='rgba(242,183,5,.35)';ctx.beginPath();ctx.arc(W*0.72,sy0,70,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(184,64,43,.10)';ctx.fillRect(0,H*0.78,W,H*0.22);
+  }else if(bg==='site'){
+    // Kran rechts und Gerüst-Gitter links, wandern langsam mit der Kamera
+    const off=(v.bottom*ppm(v)*0.35)%40;
+    ctx.strokeStyle='rgba(31,42,68,.10)';ctx.lineWidth=3;
+    for(let y=-40+off;y<H;y+=40){ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(110,y);ctx.moveTo(40,y);ctx.lineTo(110,y+40);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(40,0);ctx.lineTo(40,H);ctx.moveTo(110,0);ctx.lineTo(110,H);ctx.stroke();
+    ctx.strokeStyle='rgba(242,183,5,.45)';ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(W-70,H);ctx.lineTo(W-70,150);ctx.lineTo(W-260,150);ctx.moveTo(W-70,150);ctx.lineTo(W-20,150);ctx.moveTo(W-70,190);ctx.lineTo(W-110,150);ctx.stroke();
+    ctx.strokeStyle='rgba(31,42,68,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W-230,150);ctx.lineTo(W-230,260);ctx.stroke();
+  }
+};
 const draw=(ctx,run,v,ui)=>{
   ctx.save();
-  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,COL.paper);g.addColorStop(1,COL.paper2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const L=look(ui);
+  drawBackground(ctx,L.bg,v);
   if(v.shake>0)ctx.translate((Math.random()-.5)*v.shake*10,(Math.random()-.5)*v.shake*10);
   // Höhenmarken wie ein Zollstock am linken Rand
   const p=ppm(v),y0=Math.floor(v.bottom),y1=Math.ceil(v.bottom+H/p);
@@ -113,29 +159,30 @@ const draw=(ctx,run,v,ui)=>{
   // Absturzlinie
   ctx.lineWidth=2;ctx.strokeStyle=COL.bust;ctx.setLineDash([10,8]);ctx.beginPath();ctx.moveTo(0,sy(v,R.world.bustY));ctx.lineTo(W,sy(v,R.world.bustY));ctx.stroke();ctx.setLineDash([]);
   // Plattform mit Warnstreifen
-  const pw=R.world.platformW,ph=R.world.platformH,px=sx(v,-pw/2),py=sy(v,0),pwp=pw*p,php=ph*p;
+  const pw=run.platformW||R.world.platformW,ph=R.world.platformH,px=sx(v,-pw/2),py=sy(v,0),pwp=pw*p,php=ph*p;
   ctx.fillStyle='rgba(31,42,68,.10)';ctx.fillRect(px+8,sy(v,-ph),pwp-16,Math.max(0,H-sy(v,-ph)));
-  ctx.fillStyle=COL.ink;ctx.fillRect(px,py,pwp,php);
-  ctx.save();ctx.beginPath();ctx.rect(px,py,pwp,php*0.45);ctx.clip();ctx.fillStyle=COL.gold;
+  ctx.fillStyle=L.gold?COL.gold:COL.ink;ctx.fillRect(px,py,pwp,php);
+  if(L.gold){ctx.strokeStyle=COL.ink;ctx.lineWidth=2.5;ctx.strokeRect(px,py,pwp,php);ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(px+4,py+php*0.55,pwp-8,3);}
+  ctx.save();ctx.beginPath();ctx.rect(px,py,pwp,php*0.45);ctx.clip();ctx.fillStyle=L.gold?COL.ink:COL.gold;
   for(let s=-php;s<pwp+php;s+=18){ctx.beginPath();ctx.moveTo(px+s,py+php*0.45);ctx.lineTo(px+s+9,py+php*0.45);ctx.lineTo(px+s+9+php*.45,py);ctx.lineTo(px+s+php*.45,py);ctx.closePath();ctx.fill();}
   ctx.restore();
   // Teile
-  for(const pc of run.pieces)drawPiece(ctx,v,pc);
+  for(const pc of run.pieces)drawPiece(ctx,v,pc,L.set);
   // Zielen: Fallweg, Auftreffpunkt, Geisterbild
   if(run.state==='aim'&&run.current){
     const id=run.current,rot=ui.aimRot,x=ui.aimX,y=K.spawnY(run,id,rot),bb=K.bbox(id,rot);
-    const L=landing(run,id,rot,x),hit=L.y!=null;
-    const yLand=hit?L.y:R.world.bustY;
+    const LD=landing(run,id,rot,x),hit=LD.y!=null;
+    const yLand=hit?LD.y:R.world.bustY;
     ctx.strokeStyle='rgba(31,42,68,.35)';ctx.lineWidth=2;ctx.setLineDash([6,8]);
     ctx.beginPath();ctx.moveTo(sx(v,x),sy(v,y-bb.h/2));ctx.lineTo(sx(v,x),sy(v,yLand));ctx.stroke();ctx.setLineDash([]);
     // Klammer an der Auftreffstelle
-    const ya=sy(v,yLand),xa=sx(v,L.a),xb=sx(v,L.b);
+    const ya=sy(v,yLand),xa=sx(v,LD.a),xb=sx(v,LD.b);
     const yb=ya-5,br=()=>{ctx.beginPath();ctx.moveTo(xa,yb-14);ctx.lineTo(xa,yb);ctx.lineTo(xb,yb);ctx.lineTo(xb,yb-14);ctx.stroke();};
     ctx.lineJoin='round';ctx.strokeStyle=COL.paper;ctx.lineWidth=7;br();
     ctx.strokeStyle=hit?COL.ink:COL.crazy;ctx.lineWidth=3;ctx.setLineDash(hit?[10,5]:[4,4]);br();ctx.setLineDash([]);
     const cx=sx(v,x);ctx.fillStyle=hit?COL.ink:COL.crazy;ctx.beginPath();ctx.moveTo(cx-8,yb-14);ctx.lineTo(cx+8,yb-14);ctx.lineTo(cx,yb-3);ctx.closePath();ctx.fill();
     if(!hit)text(ctx,'MISS',sx(v,x),ya-16,26,COL.crazy,'center');
-    ctx.globalAlpha=0.6;ctx.fillStyle=pattern(ctx,tierOf(id));ctx.strokeStyle=COL.ink;ctx.lineWidth=2.5;
+    ctx.globalAlpha=0.6;ctx.fillStyle=pattern(ctx,tierOf(id),L.set);ctx.strokeStyle=COL.ink;ctx.lineWidth=2.5;
     pathShapes(ctx,v,ghostShapes(id,rot,x,y));ctx.globalAlpha=1;
   }
   ctx.restore();
@@ -180,6 +227,6 @@ const ICON={
   rotate:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 3v5h-5"/></svg>',
 };
 
-const A={W,H,PPM,COL,HEAD,ICON,createView,update,draw,confetti,svgIcon,tierCol,landing,surfaceY,toWorldX:(v,px)=>(px-W/2)/ppm(v)};
+const A={W,H,PPM,COL,HEAD,ICON,SETS,createView,update,draw,confetti,svgIcon,tierCol,landing,surfaceY,toWorldX:(v,px)=>(px-W/2)/ppm(v)};
 (root.GT=root.GT||{}).ansicht=A;
 })(window);

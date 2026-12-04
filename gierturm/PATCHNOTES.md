@@ -2,6 +2,22 @@
 
 Jede Änderung an `src/regeln.js` steht hier. Neueste oben.
 
+## 0.2.0 – 04.12.2026 (B3b, Shop)
+**Neu in regeln.js:** `helpers` (GLUE, REROLL, WIDE BASE) und `looks` (Teile-Sätze, Hintergründe, Goldplattform) mit Preisen.
+
+Messwert (`node gierturm/tests/balance.cjs 200`): **M = 3.932,5** = Median-Bank des *sorgfaeltig*-Bots, wenn er nach Zug 8 bankt (0 Busts vor Zug 8).
+
+| Ware | Preis | × M |
+|---|---|---|
+| Hilfe GLUE, REROLL, WIDE BASE (je Partie) | 4.000 | 1,0 |
+| Teile WOOD · Hintergrund DUSK | 12.000 | 3,1 |
+| Teile STONE · Hintergrund BUILDING SITE | 16.000 | 4,1 |
+| Teile GLASS | 24.000 | 6,1 |
+| GOLD PLATFORM | 40.000 | 10,2 |
+
+Gerundet auf glatte Tausender. Ziel aus PLAN §2b: erster Kauf (12.000) nach etwa drei Partien, die über Zug 8 hinaus gebankt werden.
+Werte der Hilfen: GLUE verschweißt 1 Teil (das nächste, das auf einem anderen Teil zur Ruhe kommt), REROLL zieht das Angebot einmal neu (Seed-Zweig `reroll`), WIDE BASE +0,6 m Plattform.
+
 ## 0.1.1 – 04.12.2026 (B1, Einstellrunde 2 von höchstens 3)
 **Angebots-Tabelle verschoben**, damit die Balance-Ziele aus G1 passen.
 
