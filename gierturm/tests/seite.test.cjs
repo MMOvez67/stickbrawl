@@ -14,6 +14,7 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
     const errors=[],foreign=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
     page.on('request',r=>{if(!/^(file|data|blob):/.test(r.url()))foreign.push(r.url());});
     await page.goto(URL);await page.waitForFunction(()=>window.GT&&GT.test&&GT.test.run);
+    await page.evaluate(()=>GT.test.dismissIntro());
     await page.waitForTimeout(400);
     await page.screenshot({path:path.join(SHOTS,`${vp.tag}-1-angebot.png`)});
     const scroll=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth);
@@ -88,7 +89,7 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
     const ready=()=>page.waitForFunction(()=>window.GT&&GT.test&&GT.test.run);
     const load=async t=>{await page.evaluate(t=>localStorage.setItem('gtTestNow',String(t)),t);await page.reload();await ready();};
     const info=()=>page.evaluate(()=>({mode:GT.test.mode,day:GT.test.day,seed:GT.test.run.seed,offers:[1,2,3,4,5,6,7,8].map(t=>GT.kern.offers(GT.test.run.seed,t).join('+')).join(' '),st:GT.test.state(),save:GT.test.save(),h:GT.test.hashes()}));
-    await page.goto(URL);await ready();
+    await page.goto(URL);await ready();await page.evaluate(()=>GT.test.dismissIntro());
     await load(DAY(10));const a=await info();
     await load(DAY(10)+5*3600e3);const b=await info();
     ok(a.mode==='daily'&&a.day===10&&b.day===10&&a.seed===b.seed&&a.offers===b.offers,`G3 zwei Aufrufe am selben Tag: dieselben Karten (Tag ${a.day}, Seed ${a.seed})`);
@@ -142,7 +143,7 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
     const ctx=await browser.newContext({viewport:{width:390,height:844}});
     const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
     const ready=()=>page.waitForFunction(()=>window.GT&&GT.test&&GT.test.run);
-    await page.goto(URL);await ready();
+    await page.goto(URL);await ready();await page.evaluate(()=>GT.test.dismissIntro());
     const R=await page.evaluate(()=>({looks:GT.regeln.looks,helpers:GT.regeln.helpers}));
     const wood=R.looks.sets.find(x=>x.id==='wood').price,dusk=R.looks.backgrounds.find(x=>x.id==='dusk').price,hw=R.helpers.wide.price;
     const rej=await page.evaluate(()=>({ok:GT.test.buyLook('set','wood'),save:GT.test.save()}));
@@ -181,6 +182,43 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
     ok(errors.length===0,`G3b keine JS-Fehler${errors.length?': '+errors.slice(0,3).join(' | '):''}`);
     await ctx.close();
   }
+  // ── G4 / B4: Einführung, Link, Saft; Bildschirmfotos für die itch-Seite ──
+  {
+    const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2});
+    const page=await ctx.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+    const ready=()=>page.waitForFunction(()=>window.GT&&GT.test&&GT.test.run);
+    await page.goto(URL);await ready();
+    const i1=await page.evaluate(()=>!document.getElementById('intro').hidden);
+    await page.keyboard.press('1');await page.waitForTimeout(100);
+    const st1=await page.evaluate(()=>GT.test.state().state);
+    await page.screenshot({path:path.join(SHOTS,'390-13-einfuehrung.png')});
+    await page.click('#introGo');await page.waitForTimeout(100);
+    const i2=await page.evaluate(()=>!document.getElementById('intro').hidden);
+    await page.reload();await ready();
+    const i3=await page.evaluate(()=>!document.getElementById('intro').hidden);
+    ok(i1&&st1==='offer'&&!i2&&!i3,'G4 Einführung beim ersten Start, Tasten gesperrt solange sie offen ist, nach LET\'S STACK und Neuladen weg');
+    const link=await page.evaluate(()=>({href:document.getElementById('obLink').href,url:GT.regeln.ONE_BULLET_URL}));
+    ok(link.href===link.url&&link.url.startsWith('https://'),`G4 Link zu One Bullet im Ergebnis-Feld: ${link.href}`);
+    // Saft: Staub beim Aufprall, Pot zählt hoch
+    await page.evaluate(()=>GT.test.newRun(GT.kern.dailySeed(2)));
+    await page.click('#card0');await page.waitForTimeout(150);await page.click('#drop');
+    const dust=await page.evaluate(()=>new Promise(res=>{const t0=performance.now();const f=()=>{const n=GT.test.dustCount();if(n>0||performance.now()-t0>3000)res(n);else requestAnimationFrame(f);};f();}));
+    ok(dust>0,`G4 Staub beim Aufprall (${dust} Teilchen)`);
+    const pots=await page.evaluate(()=>new Promise(res=>{let lag=0,n=0;const f=()=>{const st=GT.test.state();if(st.state==='offer'){n++;if(GT.test.shownPot()<st.pot)lag++;}if(n<40)requestAnimationFrame(f);else res({lag,shown:GT.test.shownPot(),pot:st.pot});};f();}));
+    ok(pots.lag>0&&pots.shown===pots.pot,`G4 Pot zählt nach dem Aufsetzen hoch (${pots.lag} Bilder unter dem Pot, dann ${pots.shown} = Pot)`);
+    // Bildschirmfotos für itch: Zielen, hoher Turm, Ergebnis
+    await page.evaluate(()=>GT.test.playBot('sorgfaeltig',GT.kern.dailySeed(7),{speed:8,delay:3,maxPieces:6}));
+    await page.waitForFunction(()=>!GT.test.botActive&&GT.test.state().state==='offer',null,{timeout:60000});
+    await page.click('#card0');await page.waitForTimeout(500);
+    await page.screenshot({path:path.join(SHOTS,'itch-1-zielen.png')});
+    await page.evaluate(()=>{GT.test.setLook({set:'wood',bg:'dusk',gold:false});return GT.test.stress(16,7);});
+    await page.waitForTimeout(800);
+    await page.screenshot({path:path.join(SHOTS,'itch-2-turm.png')});
+    await page.click('#bank');await page.waitForFunction(()=>GT.test.state().panel==='p-res',null,{timeout:10000});await page.waitForTimeout(900);
+    await page.screenshot({path:path.join(SHOTS,'itch-3-bank.png')});
+    ok(errors.length===0,`G4 keine JS-Fehler${errors.length?': '+errors.slice(0,3).join(' | '):''}`);
+    await ctx.close();
+  }
   // Einzeldatei aus build.cjs (falls gebaut): lädt allein und spielt eine Bot-Partie
   const DIST=path.resolve(__dirname,'../dist/greed-tower.html');
   if(fs.existsSync(DIST)){
@@ -191,6 +229,14 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
     ok(errors.length===0,'dist/greed-tower.html läuft allein: Bot-Partie bis zum Ergebnis ohne JS-Fehler');
     await page.close();
   }else console.log('info dist/greed-tower.html fehlt (node gierturm/build.cjs)');
+  const ZIP=path.resolve(__dirname,'../dist/greed-tower-itch.zip');
+  if(fs.existsSync(ZIP)){
+    const {execSync}=require('child_process');
+    const list=execSync(`unzip -Z1 "${ZIP}"`).toString().trim().split('\n');
+    const html=execSync(`unzip -p "${ZIP}" index.html`).toString();
+    ok(list.length===1&&list[0]==='index.html'&&html===fs.readFileSync(DIST,'utf8'),`G4 Zip enthält genau index.html (= dist/greed-tower.html), ${list.join(', ')}`);
+    ok(/planck\.js 1\.5\.1 \(MIT\)/.test(html)&&/Permission is hereby granted/.test(html)&&/SIL Open Font License/.test(html),'G4 Lizenztexte von planck.js und Barlow Condensed stehen in der gebauten Datei');
+  }else{ok(false,'G4 dist/greed-tower-itch.zip fehlt (node gierturm/build.cjs)');}
   await browser.close();
   console.log(fail?`FAILED (${fail})`:'ALL OK');process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1);});
