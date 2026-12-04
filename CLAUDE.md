@@ -16,6 +16,8 @@ Keine Dependencies, kein Build-Step — reines Vanilla JS, alles läuft im Brows
 
 **One Bullet / „Ein Schuss“ (04.12.2026):** eigenes kleines Spiel in `einschuss.html` + `src/einschuss.js` (hängt an keiner anderen Datei). Jeden Tag ein Level für alle (Seed aus Tagesnummer, UTC), ein Schuss, 10 Abpraller, Fässer mit Kettenreaktion. Regelwerte stehen oben in `src/einschuss.js`; `genLevel`, `simulate`, `bestShot` sind rein und deterministisch. Speicherstand `oneBullet.v1`. Test: `node tests/einschuss.cjs`.
 
+**Gierturm / „GREED TOWER“ (ab 04.12.2026, im Bau):** eigener Ordner `gierturm/`, Vertrag `gierturm/PLAN.md` (Batches B0–B4, Gates G0–G4), Stand oben in `gierturm/STAND.md`, Offenes in `gierturm/OFFEN.md`. Physik: planck.js 1.5.1 in `gierturm/vendor/` (einzige Abhängigkeit). **Regelwerte nur in `gierturm/src/regeln.js`**, jede Änderung in `gierturm/PATCHNOTES.md`; der Kern `src/kern.js` ist rein und in Node testbar. Tests: `node gierturm/tests/physik.test.cjs`, `node gierturm/tests/kern.test.cjs`, `node gierturm/tests/balance.cjs`, `NODE_PATH=$(npm root -g) node gierturm/tests/physik-chromium.test.cjs`.
+
 ## Datei-Struktur
 ```
 stickbrawl/
