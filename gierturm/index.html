@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Greed Tower – stack or bank</title>
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#1d2430;--mute:#6b7686;--line:#dcd8cf;--gold:#e8a317;--safe:#8b9bb4;--risky:#f08a24;--crazy:#e0483a;--good:#2f9e5b}
+*{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
+body{min-height:100dvh;overflow-x:hidden}
+header{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto;padding:10px 16px 6px}
+h1{font-size:22px;font-weight:900;letter-spacing:-.5px;white-space:nowrap}h1 b{color:var(--gold)}
+.grow{flex:1}
+.pill{font-weight:800;font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 12px;white-space:nowrap}
+.wrap{max-width:980px;margin:0 auto;padding:4px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:10px}
+canvas{display:block;width:min(100%,calc((100dvh - 320px)*9/16));min-width:220px;aspect-ratio:9/16;height:auto;border-radius:12px;border:1px solid var(--line);box-shadow:0 4px 18px rgba(20,30,50,.10);touch-action:none;cursor:crosshair;background:#eef1f5}
+.side{width:100%;max-width:520px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:196px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.row{display:flex;gap:8px;align-items:stretch}
+button{font:inherit;font-weight:800;border:1px solid var(--line);background:#f8f7f4;color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.bank{background:var(--good);border-color:var(--good);color:#fff;font-size:17px}
+.card{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;border-width:2px;text-align:center}
+.card svg{width:52px;height:52px}
+.card .nm{font-size:16px}
+.card .tier{font-size:11px;letter-spacing:.5px;color:var(--mute)}
+.card .fx{font-size:20px}
+.card .to{font-size:12px;color:var(--mute);font-weight:700}
+.card.safe{border-color:var(--safe)}.card.risky{border-color:var(--risky)}.card.crazy{border-color:var(--crazy)}
+.big{font-size:18px;padding:12px}
+.hint{font-size:12px;color:var(--mute);text-align:center}
+#resTitle{font-size:24px;font-weight:900;text-align:center}
+#resMsg{color:var(--mute);text-align:center;font-weight:700}
+#fallMsg{text-align:center;font-weight:800;color:var(--mute)}
+@media (min-width:820px){
+  .wrap{flex-direction:row;align-items:flex-start;justify-content:center;gap:18px}
+  canvas{width:min(calc((100dvh - 80px)*9/16),540px)}
+  .side{width:340px;flex:none}
+  .panel{min-height:240px}
+}
+</style>
+</head>
+<body>
+<header><h1>GREED <b>TOWER</b></h1><span class="pill" id="mode">PRACTICE</span><span class="grow"></span><button id="mute" title="Sound on/off" aria-label="Sound on/off">🔊</button></header>
+<div class="wrap">
+  <canvas id="gc" width="540" height="960"></canvas>
+  <div class="side">
+    <section class="panel" id="p-offer">
+      <div class="row">
+        <button class="card" id="card0"></button>
+        <button class="card" id="card1"></button>
+      </div>
+      <button class="bank" id="bank">BANK</button>
+    </section>
+    <section class="panel" id="p-aim" hidden>
+      <div class="row">
+        <button class="big" id="left" aria-label="Move left">◀</button>
+        <button class="big grow" id="rot">ROTATE</button>
+        <button class="big" id="right" aria-label="Move right">▶</button>
+      </div>
+      <button class="big primary" id="drop">DROP</button>
+      <p class="hint">Drag or move over the field to aim. Keys: ← → · R rotate · Space drop</p>
+    </section>
+    <section class="panel" id="p-fall" hidden>
+      <div id="fallMsg">Falling…</div>
+      <p class="hint" id="fallHint">Wait until the tower stands still. Anything below the red line is a bust.</p>
+    </section>
+    <section class="panel" id="p-res" hidden>
+      <div id="resTitle"></div>
+      <div id="resMsg"></div>
+      <button class="big primary" id="newRun">NEW RUN</button>
+    </section>
+  </div>
+</div>
+<script src="vendor/planck.min.js"></script>
+<script src="src/regeln.js"></script>
+<script src="src/kern.js"></script>
+<script src="src/bot.js"></script>
+<script src="src/ansicht.js"></script>
+<script src="src/ton.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

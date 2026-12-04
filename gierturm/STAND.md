@@ -2,6 +2,16 @@
 
 Neueste Einträge oben. Zahlen nur aus Testausgaben.
 
+## 04.12.2026 – B2 fertig (Gate G2 grün), wartet auf Abnahme 1
+**Erledigt:** B2-1 bis B2-7.
+- `index.html` (hell, Feld 540 × 960, ab 820 px Bedienfeld rechts), `src/ansicht.js` (Kamera, Höhenmarken, Bust-Linie, Geisterbild, Kopfzeile POT/PIECE/WOBBLE, Konfetti), `src/app.js` (feste 60 Ticks, Maus/Tastatur/Touch, Karten, BANK, ROTATE, DROP, Zeitlupe 0,35× bei Bust), `src/ton.js` (WebAudio-Synth), `build.cjs` (Einzeldatei mit planck-Lizenz).
+- Test-Schnittstelle `GT.test` (playBot, stress, frameStats) und `tests/seite.test.cjs`.
+
+**Gate G2:** `seite.test.cjs` grün in 390 × 844 und 1280 × 800: kein waagrechtes Scrollen, Karte → Zielen, sorgfaeltig-Bot 3 Teile dann BANK über den Knopf („BANKED 1,796“, stimmt mit Kern), schlampig-Bot Bust („BUST · lost 1,380“, 2 Teile, stimmt mit Kern), keine JS-Fehler. Bildzeit mit 25 Teilen: Mittel 0,41 ms, max 1,2 ms über 180 Bilder (Soll Mittel < 8 ms). `dist/greed-tower.html` (328 KB) läuft allein bis zum Ergebnis. Bildschirmfotos geprüft (Text lesbar, Kopfzeile verdeckt den Turm nicht). Handprobe Maus/Tastatur/Touch: Taste 1, Maus zielt, R dreht, → und Leertaste werfen, Antippen Karte/DROP, B bankt.
+G0/G1 unverändert grün (`physik`, `kern`, `physik-chromium`), Kern nicht geändert. `tests/einschuss.cjs` und `tests/smoke.cjs` grün.
+
+**Nächster Schritt:** Abnahme 1 – Mashl spielt `/mnt/project-files/spiele/gierturm/greed-tower.html` 10 Minuten (5 Fragen in PLAN §8). Danach B3.
+
 ## 04.12.2026 – B0 + B1 fertig (Gate G0 und G1 grün)
 **Erledigt:** B0-2, B0-3, B0-4, B1-1 bis B1-7.
 - `src/regeln.js` (alle Werte), `src/kern.js` (reiner Kern nach Vertrag §4), `src/bot.js` (sorgfaeltig, gierig, schlampig).

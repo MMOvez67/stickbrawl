@@ -194,13 +194,13 @@ Vor jedem „fertig“:
 - **Gate G1.**
 
 ### B2 – Spielbar
-- B2-1 `index.html` (hell, schmal, Aufbau wie `einschuss.html`), Spielfeld 540 × 960.
-- B2-2 `ansicht.js`: Teile, Plattform, Höhenmarken, Kamera, Geisterbild und Hilfslinie beim Zielen.
-- B2-3 `app.js`: Schleife mit festen 60 Ticks, Eingaben für Maus, Tastatur, Touch; Karten, BANK, ROTATE, DROP.
-- B2-4 Bust- und Bank-Moment (Zeitlupe, Kamerafahrt, Texte), Wackel-Anzeige, Ergebnis-Feld mit NEW RUN.
-- B2-5 `ton.js`: Aufprall, Karte, Bank, Bust.
-- B2-6 `GT.test` und `seite.test.cjs`: Bot spielt eine Partie durch die Oberfläche, Bank und Bust je einmal, keine JS-Fehler, Bildschirmfotos.
-- B2-7 Einzeldatei für Mashls Test nach `/mnt/project-files/spiele/gierturm/greed-tower.html` (per `build.cjs`, das hier schon entsteht).
+- B2-1 ✅ `index.html` (hell, schmal, Aufbau wie `einschuss.html`), Spielfeld 540 × 960.
+- B2-2 ✅ `ansicht.js`: Teile, Plattform, Höhenmarken, Kamera, Geisterbild und Hilfslinie beim Zielen.
+- B2-3 ✅ `app.js`: Schleife mit festen 60 Ticks, Eingaben für Maus, Tastatur, Touch; Karten, BANK, ROTATE, DROP.
+- B2-4 ✅ Bust- und Bank-Moment (Zeitlupe, Kamerafahrt, Texte), Wackel-Anzeige, Ergebnis-Feld mit NEW RUN.
+- B2-5 ✅ `ton.js`: Aufprall, Karte, Bank, Bust.
+- B2-6 ✅ `GT.test` und `seite.test.cjs`: Bot spielt eine Partie durch die Oberfläche, Bank und Bust je einmal, keine JS-Fehler, Bildschirmfotos.
+- B2-7 ✅ Einzeldatei für Mashls Test nach `/mnt/project-files/spiele/gierturm/greed-tower.html` (per `build.cjs`, das hier schon entsteht).
 - **Gate G2**, danach Bericht mit der Bitte um **Abnahme 1 (Spaßtest)**. Nicht warten: weiter mit B3.
 
 ### B3 – Täglich, Teilen, Clip
