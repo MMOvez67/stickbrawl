@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zweiklang</title>
+<style>
+@font-face{font-family:Fraunces;font-weight:600;font-display:block;src:url(fonts/fraunces-latin-600-normal.woff2) format('woff2');}
+@font-face{font-family:Fraunces;font-weight:800;font-display:block;src:url(fonts/fraunces-latin-800-normal.woff2) format('woff2');}
+:root{--papier:#f4eee3;--tisch:#e9dfcd;--tinte:#2b2521;--grau:#8a7d70;--weich:#5f5349;--p0:#cf5236;--p1:#1b6f6b;--gold:#bf8a1c;--karte:#fffbf3;--linie:rgba(43,37,33,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#ddd0bb;overflow:hidden;font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--tinte);-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#buehne{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;
+  background:radial-gradient(760px 420px at 12% 104%,rgba(207,82,54,.13),transparent 70%),radial-gradient(760px 420px at 88% 104%,rgba(27,111,107,.13),transparent 70%),radial-gradient(900px 300px at 50% 0%,rgba(191,138,28,.10),transparent 70%),linear-gradient(#f7f2e8,#efe6d6)}
+#buehne::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(rgba(43,37,33,.08) 1px,transparent 1px);background-size:6px 6px}
+kbd{font:800 11px/1 Fraunces,serif;border:1.5px solid currentColor;border-radius:5px;padding:2px 5px 3px;margin-left:4px;opacity:.75;white-space:nowrap}
+.muenze{display:inline-block;width:20px;height:20px;vertical-align:-3px;margin-right:4px}
+/* Kopf */
+#kopf{position:absolute;left:0;right:0;top:0;height:70px;display:grid;grid-template-columns:1fr 440px 1fr;align-items:center;padding:0 26px}
+#ort .stationK{font-weight:800;font-size:22px;line-height:1.1}
+#ort .abend{font-size:14px;color:var(--weich);margin-top:3px}
+#ort .gewitter{color:#9a3f22;font-weight:800}
+#fortschritt{text-align:center}
+#punkte{font-weight:800;font-size:30px;line-height:1}
+#punkte .tr{color:var(--grau);font-size:20px;margin:0 8px}
+#punkte #zz{font-size:22px;color:var(--weich)}
+#balken{height:10px;border-radius:6px;background:rgba(43,37,33,.10);margin-top:7px;overflow:hidden}
+#balken i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--p0),var(--gold),var(--p1));transition:width .5s}
+#vorrat{display:flex;justify-content:flex-end;align-items:center;gap:22px}
+#zuege{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--weich)}
+#zuege b{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--tinte)}
+#zuege b.voll{background:var(--tinte)}
+#gold{font-weight:800;font-size:26px;color:var(--gold)}
+/* Mitte */
+#mitte{position:absolute;left:0;right:0;top:74px;height:262px}
+#reihe{position:absolute;left:0;right:0;top:2px;height:150px;display:flex;justify-content:center;gap:12px}
+#wertung{position:absolute;left:0;right:0;bottom:4px;text-align:center}
+#kombiName{font-weight:800;font-size:26px;width:250px;text-align:right;line-height:1.05}
+#kombiName small{display:block;font-size:14px;color:var(--weich)}
+#rechnung{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:16px}
+.box{min-width:112px;height:54px;border-radius:12px;font-weight:800;font-size:31px;display:flex;align-items:center;justify-content:center;padding:0 14px;position:relative}
+.box::before{position:absolute;top:-15px;left:0;right:0;font-size:11px;letter-spacing:.08em;color:var(--grau);text-transform:uppercase}
+#pBox{background:var(--tinte);color:var(--papier)}#pBox::before{content:'Punkte'}
+#mBox{background:var(--gold);color:#fffbf3}#mBox::before{content:'Mult'}
+.zeichen{font-weight:800;font-size:28px;color:var(--grau)}
+#tBox{font-weight:800;font-size:40px;width:250px;text-align:left}
+#gkZeile{margin-top:9px;height:30px;display:flex;justify-content:center;align-items:center;gap:12px}
+#gkBadge{font-weight:800;font-size:15px;padding:5px 14px;border-radius:20px;border:2px dashed var(--linie);color:var(--grau);transition:all .2s}
+#gkBadge.an{border:2px solid transparent;color:#fff;background:linear-gradient(90deg,var(--p0),var(--p1));box-shadow:0 0 0 4px rgba(191,138,28,.25),0 6px 18px rgba(43,37,33,.18)}
+#hinweis{font-size:14px;color:var(--weich)}
+/* Markt */
+#markt{position:absolute;left:0;right:0;top:74px;height:262px;display:none}
+#markt.an{display:block}
+#mkopf{text-align:center;font-size:15px;color:var(--weich);height:22px}
+#mkopf b{color:var(--tinte)}
+#angebot{display:flex;justify-content:center;gap:14px;margin-top:14px}
+.ware{width:168px;height:184px;border-radius:14px;background:var(--karte);border:2px solid var(--linie);padding:11px 12px 10px;display:flex;flex-direction:column;position:relative;box-shadow:0 3px 0 rgba(43,37,33,.08)}
+.ware.lied{background:repeating-linear-gradient(transparent 0 15px,rgba(191,138,28,.12) 15px 16px),var(--karte)}
+.ware.misch{width:118px;justify-content:center;text-align:center;background:transparent;border-style:dashed}
+.ware .art{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--grau)}
+.ware .wname{font-weight:800;font-size:17px;line-height:1.1;margin:3px 0 5px}
+.ware .wtext{font-size:13px;line-height:1.25;color:var(--weich);flex:1}
+.ware .wpreis{font-weight:800;font-size:19px;color:var(--gold)}
+.ware .kaufen{display:flex;gap:5px;margin-top:6px}
+.ware .kaufen button{flex:1;border:none;border-radius:7px;padding:4px 0;font-weight:800;font-size:12px;color:#fff}
+.ware.weg{opacity:.28}
+.ware.weg .kaufen{visibility:hidden}
+.ware.c0{outline:3px solid var(--p0);outline-offset:3px}
+.ware.c1{box-shadow:0 0 0 3px var(--papier),0 0 0 6px var(--p1)}
+.ware.c0.c1{outline:3px solid var(--p0);box-shadow:0 0 0 3px var(--papier),0 0 0 9px var(--p1)}
+.ware .marke{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#fff;padding:1px 8px;border-radius:8px;white-space:nowrap}
+.ware .marke.m0{top:-12px;background:var(--p0)}.ware .marke.m1{bottom:-12px;background:var(--p1)}
+#mfuss{text-align:center;font-size:12.5px;color:var(--grau);margin-top:16px}
+/* Seiten */
+.seite{position:absolute;top:340px;width:616px;height:366px;border-radius:18px;background:rgba(255,251,243,.5);border:2px solid var(--linie);border-top:6px solid var(--pc);padding:10px 16px}
+#seite0{left:16px;--pc:var(--p0)}#seite1{right:16px;--pc:var(--p1)}
+.skopf{display:flex;align-items:center;gap:10px;height:30px}
+.skopf .name{font-weight:800;font-size:22px;color:var(--pc)}
+.skopf .tausch{font-size:13px;color:var(--weich);margin-left:auto}
+.pille{font-size:12px;font-weight:800;padding:3px 10px;border-radius:12px;border:2px solid var(--pc);color:var(--pc)}
+.pille.an{background:var(--pc);color:#fff}
+.gbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px;height:68px}
+.slot{border-radius:10px;background:var(--karte);border:2px solid var(--linie);padding:5px 8px;overflow:hidden;position:relative;cursor:default}
+.slot .sn{font-weight:800;font-size:14px;line-height:1.15}
+.slot .st{font-size:11.5px;line-height:1.2;color:var(--weich)}
+.slot.leer{border-style:dashed;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--grau);font-size:12px}
+.slot.cur{outline:3px solid var(--pc);outline-offset:2px}
+.slot.blitz{animation:blitz .5s}
+@keyframes blitz{0%{background:#ffe6a6;transform:scale(1.06)}100%{background:var(--karte);transform:scale(1)}}
+.hand{height:178px;display:flex;justify-content:center;align-items:flex-end;gap:8px;padding-bottom:14px}
+.sfuss{display:flex;align-items:center;gap:10px;height:40px}
+.btn{border:2px solid var(--tinte);background:var(--karte);border-radius:10px;padding:5px 12px;font-weight:800;font-size:15px}
+.btn.bereit.an{background:var(--pc);border-color:var(--pc);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.msg{font-size:13px;color:var(--pc);font-weight:800;margin-left:auto;text-align:right}
+.tasten{font-size:11.5px;color:var(--grau);margin-top:1px}
+/* Karten */
+.karte{width:92px;height:130px;border-radius:12px;background:var(--karte);border:2px solid var(--linie);box-shadow:0 3px 0 rgba(43,37,33,.10),0 8px 16px rgba(43,37,33,.07);position:relative;color:var(--f);transition:transform .15s,box-shadow .15s,opacity .2s;flex:none;cursor:pointer}
+.karte::before{content:'';position:absolute;inset:5px;border:1.5px solid currentColor;opacity:.16;border-radius:8px}
+.karte .rang{position:absolute;left:9px;top:4px;font-weight:800;font-size:26px;line-height:1.1}
+.karte .rang.unten{left:auto;top:auto;right:9px;bottom:4px;transform:rotate(180deg)}
+.karte .sym{position:absolute;left:50%;top:52%;width:44px;height:44px;transform:translate(-50%,-50%)}
+.karte .sym svg{width:100%;height:100%;display:block}
+.hand .karte.cur{box-shadow:0 0 0 3px var(--papier),0 0 0 6px var(--pc),0 8px 16px rgba(43,37,33,.1)}
+.hand .karte.sel{transform:translateY(-24px);border-color:var(--pc);border-width:3px}
+.hand .karte.sel.nein{opacity:.55}
+.hand .karte .zaehlt{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:11px;font-weight:800;color:var(--pc)}
+.karte.neu{animation:rein .35s ease-out both}
+@keyframes rein{from{transform:translateY(50px) rotate(4deg);opacity:0}}
+#reihe .karte{transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .3s;cursor:default}
+#reihe .karte .wer{position:absolute;left:0;right:0;bottom:-19px;height:5px;border-radius:3px;background:var(--pw)}
+#reihe .karte.blass{opacity:.4}
+#reihe .karte.hop{animation:hop .3s}
+@keyframes hop{40%{transform:translateY(-16px) scale(1.06)}}
+#reihe .karte.stumm{filter:grayscale(1);opacity:.45}
+#reihe .karte.raus{transform:translateY(-60px) scale(.8);opacity:0}
+.pop{animation:pop .22s}
+@keyframes pop{50%{transform:scale(1.14)}}
+.stempel{animation:stempel .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stempel{from{transform:scale(1.9) rotate(-6deg);opacity:0}}
+#schicht{position:absolute;inset:0;pointer-events:none}
+.flt{position:absolute;font-weight:800;font-size:22px;white-space:nowrap;transform:translate(-50%,0);animation:flt 1s ease-out forwards;text-shadow:0 2px 0 #fffbf3,0 0 6px #fffbf3}
+@keyframes flt{from{opacity:0;margin-top:6px}15%{opacity:1}to{opacity:0;margin-top:-46px}}
+/* Tafeln */
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(244,238,227,.82);backdrop-filter:blur(3px);z-index:5}
+#overlay.an{display:flex}
+.tafel{width:820px;position:relative;max-height:690px;background:var(--karte);border:2px solid var(--linie);border-radius:22px;padding:26px 38px 24px;text-align:center;box-shadow:0 20px 60px rgba(43,37,33,.18)}
+.tafel.weit{width:1200px;padding:22px 34px 20px}
+.spalten{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;text-align:left;margin-top:8px}
+.spalten h3{font-size:16px;font-weight:800;margin-bottom:2px}
+.tafel h1{font-weight:800;font-size:60px;line-height:1;letter-spacing:-.01em}
+.tafel h1 .a{color:var(--p0)}.tafel h1 .b{color:var(--p1)}
+.tafel h2{font-weight:800;font-size:38px;line-height:1.1;margin-bottom:8px}
+.tafel .unter{color:var(--weich);font-size:17px;margin-top:6px}
+.tafel p{font-size:16px;line-height:1.4;color:var(--weich);margin:6px 0}
+.tafel .liste{display:inline-grid;grid-template-columns:auto auto;gap:4px 24px;text-align:left;font-size:16px;margin:10px 0}
+.tafel .liste b{text-align:right;color:var(--gold)}
+.zweier{display:flex;justify-content:center;gap:14px;margin-top:16px;align-items:center}
+.zweier .pille{font-size:15px;padding:6px 16px}
+.zweier .pille.p0{--pc:var(--p0)}.zweier .pille.p1{--pc:var(--p1)}
+.gross{border:none;background:var(--tinte);color:var(--papier);border-radius:12px;padding:10px 22px;font-weight:800;font-size:18px}
+.namen{display:flex;gap:16px;margin:4px 0 4px}
+.namen label{font-size:13px;color:var(--weich);display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.namen input{font:800 20px Fraunces,serif;width:220px;border:2px solid var(--linie);border-radius:10px;padding:5px 10px;background:#fff;color:var(--c)}
+.weg-pfad{position:relative;height:112px;margin:12px 0 0}
+.weg-pfad svg{position:absolute;inset:0;width:100%;height:100%}
+.station{position:absolute;width:96px;transform:translateX(-50%);text-align:center;font-size:11.5px;line-height:1.15;color:var(--grau)}
+.station i{display:block;margin:0 auto 5px;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--linie);background:var(--papier)}
+.station.da{color:var(--tinte)}
+.station.da i{border-color:var(--gold);background:radial-gradient(circle,#fff3cf 0 30%,var(--gold) 32%)}
+.himmel{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:6px;text-align:left}
+.stern{border:2px solid var(--linie);border-radius:10px;padding:5px 8px;min-height:58px;font-size:11.5px;line-height:1.2;color:var(--weich);cursor:pointer;background:#fff}
+.stern b{display:block;font-size:13.5px;color:var(--tinte)}
+.stern .sp{color:var(--gold);font-weight:800}
+.stern.frei{background:#fff6dc;border-color:var(--gold)}
+.stern.zuteuer{opacity:.55}
+.stern.c{outline:3px solid var(--tinte);outline-offset:2px}
+.steuer{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px;text-align:left;font-size:13px;color:var(--weich)}
+.steuer div{border-radius:10px;padding:7px 10px;background:rgba(43,37,33,.04)}
+.steuer b{color:var(--c)}
+.kombis{display:grid;grid-template-columns:auto auto auto auto;gap:3px 18px;text-align:left;font-size:14px;margin:8px auto;width:max-content}
+.kombis span{color:var(--weich)}
+.klein{font-size:12.5px;color:var(--grau);margin-top:8px}
+#ton{position:absolute;right:12px;bottom:4px;font-size:11px;color:var(--grau);z-index:6}
+</style>
+</head>
+<body>
+<div id="buehne">
+  <header id="kopf">
+    <div id="ort"><div class="stationK" id="station"></div><div class="abend" id="abendZeile"></div></div>
+    <div id="fortschritt"><div id="punkte"><span id="pz">0</span><span class="tr">von</span><span id="zz">0</span></div><div id="balken"><i></i></div></div>
+    <div id="vorrat"><div id="zuege"></div><div id="gold"></div></div>
+  </header>
+  <section id="mitte">
+    <div id="reihe"></div>
+    <div id="wertung">
+      <div id="rechnung"><span id="kombiName"></span><span class="box" id="pBox">0</span><span class="zeichen">×</span><span class="box" id="mBox">0</span><span class="zeichen">=</span><span id="tBox">0</span></div>
+      <div id="gkZeile"><span id="gkBadge">Gleichklang ×2</span><span id="hinweis"></span></div>
+    </div>
+  </section>
+  <section id="markt"><div id="mkopf"></div><div id="angebot"></div><div id="mfuss"></div></section>
+  <section class="seite" id="seite0"></section>
+  <section class="seite" id="seite1"></section>
+  <div id="schicht"></div>
+  <div id="overlay"><div class="tafel" id="tafel"></div></div>
+  <div id="ton"></div>
+</div>
+<script src="src/regeln.js"></script>
+<script src="src/kern.js"></script>
+<script src="src/ton.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
