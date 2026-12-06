@@ -18,6 +18,8 @@ Keine Dependencies, kein Build-Step — reines Vanilla JS, alles läuft im Brows
 
 **Gierturm / „GREED TOWER“ (ab 04.12.2026, im Bau):** eigener Ordner `gierturm/`, Vertrag `gierturm/PLAN.md` (Batches B0–B4, Gates G0–G4), Stand oben in `gierturm/STAND.md`, Offenes in `gierturm/OFFEN.md`. Physik: planck.js 1.5.1 in `gierturm/vendor/` (einzige Abhängigkeit). **Regelwerte nur in `gierturm/src/regeln.js`**, jede Änderung in `gierturm/PATCHNOTES.md`; der Kern `src/kern.js` ist rein und in Node testbar. Tests: `node gierturm/tests/physik.test.cjs`, `node gierturm/tests/kern.test.cjs`, `node gierturm/tests/balance.cjs`, `NODE_PATH=$(npm root -g) node gierturm/tests/physik-chromium.test.cjs`.
 
+**Zweiklang (ab 06.12.2026, v0.2.0 Papiertheater):** Koop-Kartenspiel für zwei auf einer Couch, eigener Ordner `zweiklang/` (hängt an keiner anderen Datei). Stand und Steuerung in `zweiklang/STAND.md`. **Regelwerte nur in `zweiklang/src/regeln.js`**, jede Änderung in `zweiklang/PATCHNOTES.md`; der Kern `src/kern.js` ist rein. Tests: `node zweiklang/tests/kern.test.cjs`, `node zweiklang/tests/balance.cjs`, `NODE_PATH=$(npm root -g) node zweiklang/tests/seite.test.cjs`. Eine Datei bauen: `node zweiklang/build.cjs`.
+
 ## Datei-Struktur
 ```
 stickbrawl/
