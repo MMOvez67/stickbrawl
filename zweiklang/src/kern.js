@@ -259,6 +259,11 @@ function botLauf(seed,maxKapitel,meta){
   return st;
 }
 
-const API={R,KOMBI,GB,FARBE,rnd,mische,kategorie,rechne,bewerte,neuerLauf,starteAbend,waehle,tausche,spiele,zumLaden,kaufe,verkaufe,verkaufsPreis,mischeAngebot,weiter,endlos,handGroesse,tauschStart,ziel,gbPool,sterneFuerLauf,kaufeHimmel,stationName,botWahl,botZug,botLaden,botLauf};
+// Große Zahlen kurz: bis 99.999 voll, dann Tsd., Mio., Mrd., Bio. (deutsche Schreibweise)
+function kurz(n){n=Math.floor(n);const a=Math.abs(n),de=(x,d)=>x.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:0});
+  if(a<1e5)return de(n,0);if(a<1e6)return de(Math.floor(n/1e3),0)+' Tsd.';
+  const E=[[1e12,'Bio.'],[1e9,'Mrd.'],[1e6,'Mio.']];for(const[e,w]of E)if(a>=e){const v=n/e;return de(Math.floor(v*(v<10?100:v<100?10:1))/(v<10?100:v<100?10:1),2)+' '+w;}}
+
+const API={R,KOMBI,GB,FARBE,rnd,mische,kategorie,rechne,bewerte,neuerLauf,starteAbend,waehle,tausche,spiele,zumLaden,kaufe,verkaufe,verkaufsPreis,mischeAngebot,weiter,endlos,handGroesse,tauschStart,ziel,gbPool,sterneFuerLauf,kaufeHimmel,stationName,botWahl,botZug,botLaden,botLauf,kurz};
 if(typeof module!=='undefined'&&module.exports)module.exports=API;else g.ZK=API;
 })(this);

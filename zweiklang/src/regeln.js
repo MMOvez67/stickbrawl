@@ -1,7 +1,7 @@
 // Zweiklang – alle Regelwerte. Jede Änderung hier gehört in PATCHNOTES.md.
 (function(g){
 const R={
-  version:'0.1.0',
+  version:'0.2.0',
   farben:[ // 4 Farben, eigene Symbole (SVG in app.js)
     {id:'sonne',name:'Sonne',col:'#d9821c'},
     {id:'mond', name:'Mond', col:'#3b5aa3'},
@@ -29,7 +29,7 @@ const R={
     {id:'farbreihe',  name:'Farbreihe',     p:100,m:8, sp:40,sm:4},
   ],
   // Kapitel: Grundziel; Abende: Faktor und Belohnung
-  kapitelZiel:[300,800,1800,3500,6000,10000,16000,25000],
+  kapitelZiel:[500,2000,4200,7000,10500,15500,22500,32000], // 0.2.0: steiler, gute Kombis schossen weit übers Ziel
   abende:[
     {id:'kerze',   name:'Kerzenlicht', f:1,   gold:3},
     {id:'laterne', name:'Laternenfest',f:1.5, gold:4},

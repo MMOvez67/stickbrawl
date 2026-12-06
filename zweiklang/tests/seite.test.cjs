@@ -14,6 +14,18 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
   await page.evaluate(()=>document.fonts.ready);
   ok(await page.evaluate(()=>document.fonts.check('800 20px Fraunces')),'Schrift Fraunces geladen');
   await page.screenshot({path:path.join(SHOTS,'1-weg.png')});
+  // Papiertheater: Bühne, zwei Figuren, Vorhang
+  let th=await page.evaluate(()=>({t:ZKT.theater(),figs:document.querySelectorAll('#theater .fig svg').length,lagen:document.querySelectorAll('#szene .lage').length}));
+  ok(th.t.station===0&&th.figs===2&&th.lagen>=2,'Papiertheater mit Szene, zwei Figuren und Lagen');
+  // Tempo-Taste T und Ton-Modi M (bleiben gespeichert)
+  await page.keyboard.press('KeyT');await page.keyboard.press('KeyT');
+  let tv=await page.evaluate(()=>({t:ZKT.view.tempo,s:ZKT.save.tempo,chip:document.querySelector('#tempoB').textContent}));
+  ok(tv.t===.25&&tv.s===.25&&/4×/.test(tv.chip),'T schaltet das Tempo (1× → 2× → 4×)');
+  await page.keyboard.press('KeyT');
+  await page.keyboard.press('KeyM');let tm=await page.evaluate(()=>ZKT.theater().ton+'/'+ZKT.save.ton);
+  await page.keyboard.press('KeyM');tm+=' '+await page.evaluate(()=>ZKT.theater().ton);
+  await page.keyboard.press('KeyM');tm+=' '+await page.evaluate(()=>ZKT.theater().ton);
+  ok(tm==='effekte/effekte aus alles','M schaltet Ton: nur Effekte, aus, alles ('+tm+')');
   // Start: beide Bereit (Leertaste + Enter)
   await page.keyboard.press('Space');await page.keyboard.press('Enter');
   ok(await page.evaluate(()=>ZKT.view.modus==='spiel'&&ZKT.state().hands[0].length===6),'Beide Bereit startet den Lauf');
@@ -30,8 +42,9 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
   const vorher=await page.evaluate(()=>({p:ZKT.state().punkte,pv:ZK.bewerte(ZKT.state()).total}));
   await page.evaluate(()=>ZKT.tempo(1));
   await page.keyboard.press('Space');await page.keyboard.press('Enter');
-  await page.waitForTimeout(1300);
+  await page.waitForTimeout(3300);
   await page.screenshot({path:path.join(SHOTS,'3-wertung.png')});
+  ok(await page.evaluate(()=>document.querySelector('#theater').classList.contains('gk')&&document.querySelector('#fig0').classList.contains('hand')),'Gleichklang: Faden gespannt, Figuren reichen sich die Hand');
   await page.waitForFunction(()=>!ZKT.view.busy,null,{timeout:20000});
   const nach=await page.evaluate(()=>ZKT.state().punkte);
   ok(nach===vorher.p+vorher.pv,`Zug zählt genau die Vorschau (${vorher.pv})`);
@@ -51,6 +64,8 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
   await page.keyboard.press('KeyW');await page.keyboard.press('ArrowRight');await page.keyboard.press('ArrowUp');
   s=await page.evaluate(()=>ZKT.state().gb.map(x=>x.length));
   ok(s[0]===1&&s[1]===1,'Im Markt kauft jede Person für sich');
+  await page.waitForTimeout(700);
+  ok(await page.evaluate(()=>document.querySelector('#theater').classList.contains('pause')),'Im Markt ist der Vorhang zu');
   await page.screenshot({path:path.join(SHOTS,'5-markt.png')});
   await page.keyboard.press('Space');await page.keyboard.press('Enter');
   ok(await page.evaluate(()=>ZKT.view.modus==='spiel'&&ZKT.state().abend===1),'Weiter zum Laternenfest');
@@ -65,6 +80,9 @@ let fail=0;const ok=(c,m)=>{if(!c)fail++;console.log(`${c?'ok ':'BAD'} ${m}`);};
   }
   m=await page.evaluate(()=>({m:ZKT.view.modus,sv:ZKT.save}));
   ok(m.m==='ende'&&m.sv.sterne>0&&m.sv.laeufe===1,`Lauf endet, Sterne gutgeschrieben (${m.sv.sterne}), Stationen ${m.sv.album.length}`);
+  await page.waitForTimeout(900);
+  th=await page.evaluate(()=>({t:ZKT.theater(),k:ZKT.state().kapitel,soll:ZK_BUEHNE.szenenNr(ZKT.state().kapitel)}));
+  ok(th.t.station===th.soll&&!th.t.zu,`Bühnenbild folgt der Station (${th.k+1})`);
   await page.screenshot({path:path.join(SHOTS,'7-ende.png')});
   await page.keyboard.press('Space');await page.keyboard.press('Enter');
   ok(await page.evaluate(()=>ZKT.view.modus==='weg'),'Zurück zu „Unser Weg“');

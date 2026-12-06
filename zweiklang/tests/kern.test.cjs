@@ -71,4 +71,7 @@ ok(m.gold===R.startGold+3&&m.tausch[0]===R.tausch+1&&m.zuegeLeft===R.zuege+1&&m.
 ok(K.gbPool(m).some(x=>x.id==='haendchen'),'Schatzkiste öffnet seltene Glücksbringer');
 const v=K.neuerLauf(3);v.punkte=v.ziel;v.abend=2;K.waehle(v,0,v.hands[0][0].id);v.ziel=0;K.spiele(v);
 ok(v.stats.stationen.join()==='0'&&v.stats.abende===1,'Gewitter geschafft = Station erreicht');
+// 0.2.0: große Zahlen kurz, Ziele steigen
+ok(K.kurz(12345)==='12.345'&&K.kurz(123456)==='123 Tsd.'&&K.kurz(1234567)==='1,23 Mio.'&&K.kurz(12345678)==='12,3 Mio.'&&K.kurz(1.5e9)==='1,5 Mrd.'&&K.kurz(2e12)==='2 Bio.','Große Zahlen werden kurz geschrieben');
+ok(R.kapitelZiel.every((z,i)=>!i||z>R.kapitelZiel[i-1]),'Stationsziele steigen streng');
 console.log(fail?`${fail} FEHLER`:'alles grün');process.exit(fail?1:0);
